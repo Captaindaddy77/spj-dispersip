@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>@yield('title', 'Aplikasi Laporan SPJ') - DISPERSIP Banjarmasin</title>
+    <title>@yield('title', 'Dashboard') - SPJ DISPERSIP Banjarmasin</title>
 
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -13,155 +13,246 @@
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
+        :root {
+            --sidebar-width: 260px;
+            --primary-navy: #0f172a;
+            --accent-blue: #0d6efd;
+            --bg-canvas: #f8fafc;
+        }
+
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: #f8fafc;
+            background-color: var(--bg-canvas);
             color: #1e293b;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        /* Layout Architecture */
+        .app-wrapper {
+            display: flex;
             min-height: 100vh;
-            display: flex;
-            flex-direction: column;
+            width: 100%;
         }
-        .navbar-brand-wrapper {
-            display: flex;
-            align-items: center;
-            gap: 12px;
+
+        /* Sidebar Styling */
+        .sidebar {
+            width: var(--sidebar-width);
+            min-height: 100vh;
+            background-color: var(--primary-navy) !important;
+            transition: all 0.3s ease-in-out;
+            z-index: 1040;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
         }
+
         .brand-icon {
-            width: 40px;
-            height: 40px;
+            width: 36px;
+            height: 36px;
             background: linear-gradient(135deg, #0d6efd, #0b5ed7);
-            border-radius: 10px;
+            border-radius: 8px;
             display: flex;
             align-items: center;
             justify-content: center;
             color: #ffffff;
-            font-size: 1.25rem;
-            box-shadow: 0 4px 10px rgba(13, 110, 253, 0.25);
+            font-size: 1.15rem;
         }
-        .main-content {
+
+        .sidebar .nav-link {
+            border-radius: 8px;
+            padding: 9px 14px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.75);
+            transition: all 0.15s ease;
+        }
+
+        .sidebar .nav-link:hover {
+            color: #ffffff;
+            background-color: rgba(255, 255, 255, 0.08);
+        }
+
+        .sidebar .nav-link.active {
+            background-color: var(--accent-blue);
+            color: #ffffff;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(13, 110, 253, 0.3);
+        }
+
+        /* Main Content Wrapper */
+        .main-wrapper {
             flex: 1;
+            margin-left: var(--sidebar-width);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            transition: all 0.3s ease-in-out;
         }
-        .card {
-            border: 1px solid #e2e8f0;
-            border-radius: 12px;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+
+        /* Top Navbar */
+        .top-navbar {
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 12px 24px;
+            position: sticky;
+            top: 0;
+            z-index: 1020;
         }
+
         .badge-role-admin { background-color: #dc3545; color: #fff; }
         .badge-role-verifikator { background-color: #0dcaf0; color: #000; }
         .badge-role-bendahara { background-color: #ffc107; color: #000; }
         .badge-role-bidang { background-color: #198754; color: #fff; }
+
+        .card {
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+        }
+
+        /* Mobile Responsive Adjustments */
+        @media (max-width: 991.98px) {
+            .sidebar {
+                margin-left: calc(-1 * var(--sidebar-width));
+            }
+            .sidebar.show {
+                margin-left: 0;
+            }
+            .main-wrapper {
+                margin-left: 0;
+            }
+            .sidebar-backdrop {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100vw;
+                height: 100vh;
+                background: rgba(0, 0, 0, 0.5);
+                z-index: 1030;
+                display: none;
+            }
+            .sidebar-backdrop.show {
+                display: block;
+            }
+        }
     </style>
     @stack('styles')
 </head>
 <body>
-    <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow-sm py-2">
-        <div class="container">
-            <a class="navbar-brand navbar-brand-wrapper" href="{{ route('dashboard') }}">
-                <div class="brand-icon">
-                    <i class="bi bi-file-earmark-text"></i>
+    <div class="app-wrapper">
+        <!-- Sidebar Backdrop for Mobile -->
+        <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar()"></div>
+
+        <!-- Sidebar Component -->
+        <aside id="mainSidebar">
+            @include('layouts.sidebar')
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="main-wrapper">
+            <!-- Top Navbar -->
+            <header class="top-navbar shadow-sm">
+                <div class="container-fluid d-flex align-items-center justify-content-between p-0">
+                    <!-- Left: Mobile Toggle & Page Title -->
+                    <div class="d-flex align-items-center gap-3">
+                        <button class="btn btn-outline-secondary btn-sm d-lg-none" type="button" onclick="toggleSidebar()" aria-label="Toggle Sidebar">
+                            <i class="bi bi-list fs-5"></i>
+                        </button>
+                        <div>
+                            <h6 class="mb-0 fw-bold text-dark">Dinas Perpustakaan & Kearsipan Kota Banjarmasin</h6>
+                            <small class="text-muted d-none d-sm-inline" style="font-size: 0.75rem;">Sistem Informasi Pengelolaan & Laporan SPJ</small>
+                        </div>
+                    </div>
+
+                    <!-- Right: User Info & Direct Logout Button -->
+                    <div class="d-flex align-items-center gap-3">
+                        @auth
+                            <div class="d-flex align-items-center gap-2 border-end pe-3">
+                                <div class="text-end d-none d-md-block">
+                                    <div class="fw-bold small text-dark lh-sm">{{ Auth::user()->name }}</div>
+                                    <span class="badge {{ Auth::user()->isBidang() ? 'badge-role-bidang' : (Auth::user()->role === 'Administrator' ? 'badge-role-admin' : (Auth::user()->role === 'Verifikator' ? 'badge-role-verifikator' : 'badge-role-bendahara')) }}" style="font-size: 0.7rem;">
+                                        {{ Auth::user()->role }}
+                                    </span>
+                                </div>
+                                <div class="bg-primary bg-opacity-10 text-primary rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+                                    <i class="bi bi-person-fill fs-5"></i>
+                                </div>
+                            </div>
+
+                            <!-- Tombol Logout pada Navbar -->
+                            <form action="{{ route('logout') }}" method="POST" class="m-0">
+                                @csrf
+                                <button type="submit" class="btn btn-outline-danger btn-sm d-flex align-items-center gap-1 px-3 py-1 rounded-2 shadow-sm" title="Keluar dari sistem">
+                                    <i class="bi bi-box-arrow-right"></i>
+                                    <span class="d-none d-sm-inline fw-semibold">Logout</span>
+                                </button>
+                            </form>
+                        @endauth
+                    </div>
                 </div>
-                <div>
-                    <div class="fw-bold fs-6 tracking-wide text-white">SPJ DISPERSIP</div>
-                    <small class="text-white-50 d-none d-sm-block" style="font-size: 0.72rem;">Dinas Perpustakaan & Kearsipan Kota Banjarmasin</small>
+            </header>
+
+            <!-- Main Dynamic Content Container -->
+            <main class="flex-grow-1 p-3 p-md-4">
+                <div class="container-fluid p-0">
+                    {{-- Alert Notifications --}}
+                    @if (session('success'))
+                        <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2 shadow-sm mb-4" role="alert">
+                            <i class="bi bi-check-circle-fill fs-5 text-success"></i>
+                            <div>{{ session('success') }}</div>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    @endif
+
+                    @if (session('error'))
+                        <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center gap-2 shadow-sm mb-4" role="alert">
+                            <i class="bi bi-exclamation-triangle-fill fs-5 text-danger"></i>
+                            <div>{{ session('error') }}</div>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    @endif
+
+                    @if (session('info'))
+                        <div class="alert alert-info alert-dismissible fade show d-flex align-items-center gap-2 shadow-sm mb-4" role="alert">
+                            <i class="bi bi-info-circle-fill fs-5 text-info"></i>
+                            <div>{{ session('info') }}</div>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    @endif
+
+                    @yield('content')
                 </div>
-            </a>
+            </main>
 
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-
-            <div class="collapse navbar-collapse" id="navbarMain">
-                <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3">
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('dashboard') ? 'active fw-semibold' : '' }}" href="{{ route('dashboard') }}">
-                            <i class="bi bi-speedometer2 me-1"></i> Dashboard
-                        </a>
-                    </li>
-                </ul>
-
-                <ul class="navbar-nav ms-auto align-items-lg-center gap-2">
-                    @auth
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle text-white d-flex align-items-center gap-2 py-1 px-2 rounded bg-secondary bg-opacity-25" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="bi bi-person-circle fs-5"></i>
-                                <span>{{ Auth::user()->name }}</span>
-                                <span class="badge {{ Auth::user()->isBidang() ? 'badge-role-bidang' : (Auth::user()->role === 'Administrator' ? 'badge-role-admin' : (Auth::user()->role === 'Verifikator' ? 'badge-role-verifikator' : 'badge-role-bendahara')) }}">
-                                    {{ Auth::user()->role }}
-                                </span>
-                            </a>
-                            <ul class="dropdown-menu dropdown-menu-end shadow border-0" aria-labelledby="userDropdown">
-                                <li class="px-3 py-2 text-muted small border-bottom">
-                                    <div class="fw-bold text-dark">{{ Auth::user()->name }}</div>
-                                    <div>{{ Auth::user()->email }}</div>
-                                    <div class="mt-1"><span class="badge bg-light text-dark border">Role: {{ Auth::user()->role }}</span></div>
-                                </li>
-                                <li>
-                                    <form action="{{ route('logout') }}" method="POST" class="m-0">
-                                        @csrf
-                                        <button type="submit" class="dropdown-item text-danger d-flex align-items-center gap-2 py-2">
-                                            <i class="bi bi-box-arrow-right"></i> Logout
-                                        </button>
-                                    </form>
-                                </li>
-                            </ul>
-                        </li>
-                    @else
-                        <li class="nav-item">
-                            <a href="{{ route('login') }}" class="btn btn-primary btn-sm px-3">
-                                <i class="bi bi-box-arrow-in-right me-1"></i> Login
-                            </a>
-                        </li>
-                    @endauth
-                </ul>
-            </div>
+            <!-- Footer -->
+            <footer class="bg-white border-top py-3 px-4 text-center text-muted small mt-auto">
+                <span>&copy; {{ date('Y') }} <strong>Dinas Perpustakaan dan Kearsipan Kota Banjarmasin</strong>. Aplikasi Laporan SPJ.</span>
+            </footer>
         </div>
-    </nav>
-
-    <!-- Main Content Container -->
-    <main class="main-content py-4">
-        <div class="container">
-            {{-- Alert Flash Messages --}}
-            @if (session('success'))
-                <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2 shadow-sm" role="alert">
-                    <i class="bi bi-check-circle-fill fs-5"></i>
-                    <div>{{ session('success') }}</div>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-            @endif
-
-            @if (session('info'))
-                <div class="alert alert-info alert-dismissible fade show d-flex align-items-center gap-2 shadow-sm" role="alert">
-                    <i class="bi bi-info-circle-fill fs-5"></i>
-                    <div>{{ session('info') }}</div>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-            @endif
-
-            @if (session('error'))
-                <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center gap-2 shadow-sm" role="alert">
-                    <i class="bi bi-exclamation-triangle-fill fs-5"></i>
-                    <div>{{ session('error') }}</div>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-            @endif
-
-            @yield('content')
-        </div>
-    </main>
-
-    <!-- Footer -->
-    <footer class="bg-white border-top py-3 mt-auto">
-        <div class="container text-center text-muted small">
-            <span>&copy; {{ date('Y') }} <strong>Dinas Perpustakaan dan Kearsipan Kota Banjarmasin</strong>. Sistem Informasi Laporan SPJ.</span>
-        </div>
-    </footer>
+    </div>
 
     <!-- Bootstrap 5 Bundle JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Mobile Sidebar Toggle Script -->
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.querySelector('.sidebar');
+            const backdrop = document.getElementById('sidebarBackdrop');
+            if (sidebar) {
+                sidebar.classList.toggle('show');
+            }
+            if (backdrop) {
+                backdrop.classList.toggle('show');
+            }
+        }
+    </script>
     @stack('scripts')
 </body>
 </html>

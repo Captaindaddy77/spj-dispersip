@@ -23,8 +23,19 @@ class RoleMiddleware
 
         $user = $request->user();
 
-        // Jika tidak ada role spesifik yang ditentukan atau role user cocok
-        if (empty($roles) || in_array($user->role, $roles)) {
+        if (empty($roles)) {
+            return $next($request);
+        }
+
+        $cleanedRoles = array_map('trim', $roles);
+
+        // Periksa apakah role user ada dalam daftar roles
+        if (in_array($user->role, $cleanedRoles)) {
+            return $next($request);
+        }
+
+        // Dukungan alias 'bidang' atau 'user_bidang'
+        if ((in_array('bidang', $cleanedRoles) || in_array('user_bidang', $cleanedRoles)) && $user->isBidang()) {
             return $next($request);
         }
 
