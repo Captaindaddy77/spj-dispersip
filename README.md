@@ -1,66 +1,125 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Sistem Informasi Laporan SPJ
+### Dinas Perpustakaan dan Kearsipan Kota Banjarmasin
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+![Laravel](https://img.shields.io/badge/Laravel-10.x-FF2D20?style=for-the-badge&logo=laravel&logoColor=white)
+![PHP](https://img.shields.io/badge/PHP-8.1-777BB4?style=for-the-badge&logo=php&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
+![Bootstrap](https://img.shields.io/badge/Bootstrap-5.3-7952B3?style=for-the-badge&logo=bootstrap&logoColor=white)
+![Tests](https://img.shields.io/badge/Tests-8%20Passed-success?style=for-the-badge)
 
-## About Laravel
+Aplikasi berbasis web untuk tata kelola dan pelaporan Surat Pertanggungjawaban (SPJ) pada **Dinas Perpustakaan dan Kearsipan Kota Banjarmasin**. Dibangun menggunakan framework **Laravel 10** dengan pendekatan multi-role, session authentication terproteksi middleware, serta skema database relasional.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## 📌 Fitur Utama yang Telah Diimplementasikan
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### 1. Sistem Multi-Role & Autentikasi
+Aplikasi mendukung 7 role dengan wewenang terpisah:
+- **Administrator**: Pengelola akun dan pengaturan sistem (tidak ada registrasi publik).
+- **Verifikator**: Pemeriksa kelengkapan administrasi berkas SPJ.
+- **Bendahara**: Pemeriksa anggaran dan finalisasi pencairan dana SPJ.
+- **User Bidang** (Pelaksana kegiatan yang mengajukan SPJ):
+  1. **Sekretariat**
+  2. **BINWAS** *(Pembinaan dan Pengawasan)*
+  3. **Pengelolaan Kearsipan**
+  4. **PPKM** *(Pengembangan dan Pembudayaan Kearsipan)*
 
-## Learning Laravel
+### 2. Skema & Manajemen Pengajuan SPJ
+- **Input Manual Nomor SPJ**: Sesuai dengan nomor resmi dinas (tidak dibuat otomatis oleh generator).
+- **Constraint Unik**: Memastikan tidak ada duplikasi nomor SPJ.
+- **Penyimpanan Nilai Uang Murni Numerik**: Format angka (contoh: `1500000`, bukan format teks) untuk akurasi kalkulasi anggaran.
+- **Alur Status SPJ**:
+  - `DRAFT` (Status awal)
+  - `DIKIRIM_KE_VERIFIKATOR`
+  - `REVISI_VERIFIKATOR`
+  - `DIKIRIM_KE_BENDAHARA`
+  - `REVISI_BENDAHARA`
+  - `SELESAI`
+- **Relasi Eloquent**:
+  - `User hasMany PengajuanSpj`
+  - `PengajuanSpj belongsTo User`
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### 3. Keamanan & Proteksi Rute
+- Custom **RoleMiddleware** untuk membatasi akses halaman berdasarkan role pengguna.
+- Session authentication lengkap dengan proteksi CSRF dan session regeneration.
+- Password dienkripsi dengan standar hash (`Hash::make`).
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+---
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains over 2000 video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## 🛠️ Tech Stack & Environment
 
-## Laravel Sponsors
+- **Framework**: Laravel 10.x
+- **Bahasa**: PHP 8.1+
+- **Database**: MySQL 8.0
+- **Frontend / UI**: Blade Template Engine, Bootstrap 5.3, Bootstrap Icons
+- **Pengujian**: PHPUnit (Automated Feature Testing)
+- **Environment Lokal**: Laragon / Composer / Git
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the Laravel [Patreon page](https://patreon.com/taylorotwell).
+---
 
-### Premium Partners
+## 🔑 Akun Uji Coba Default (Seeder)
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Cubet Techno Labs](https://cubettech.com)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[Many](https://www.many.co.uk)**
-- **[Webdock, Fast VPS Hosting](https://www.webdock.io/en)**
-- **[DevSquad](https://devsquad.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[OP.GG](https://op.gg)**
-- **[WebReinvent](https://webreinvent.com/?utm_source=laravel&utm_medium=github&utm_campaign=patreon-sponsors)**
-- **[Lendio](https://lendio.com)**
+Seluruh akun telah disiapkan melalui database seeder dengan password: `password`
 
-## Contributing
+| Role | Email | Password | Keterangan |
+| :--- | :--- | :--- | :--- |
+| **Administrator** | `admin@dispersip.test` | `password` | Admin Utama |
+| **Verifikator** | `verifikator@dispersip.test` | `password` | Pemeriksa Berkas |
+| **Bendahara** | `bendahara@dispersip.test` | `password` | Pencairan Dana |
+| **Sekretariat** | `sekretariat@dispersip.test` | `password` | User Bidang |
+| **BINWAS** | `binwas@dispersip.test` | `password` | User Bidang |
+| **Pengelolaan Kearsipan** | `pengelolaan@dispersip.test` | `password` | User Bidang |
+| **PPKM** | `ppkm@dispersip.test` | `password` | User Bidang |
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+---
 
-## Code of Conduct
+## 🚀 Panduan Instalasi Lokal
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+1. **Clone Repository**:
+   ```bash
+   git clone <URL_REPOSITORY_ANDA>
+   cd spj-dispersip
+   ```
 
-## Security Vulnerabilities
+2. **Instal Dependensi**:
+   ```bash
+   composer install
+   ```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+3. **Konfigurasi Environment**:
+   Salin berkas `.env.example` ke `.env`:
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+   Sesuaikan konfigurasi database di file `.env`:
+   ```env
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=spj_dispersip
+   DB_USERNAME=root
+   DB_PASSWORD=
+   ```
 
-## License
+4. **Jalankan Migration & Seeder**:
+   ```bash
+   php artisan migrate --seed
+   ```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+5. **Jalankan Pengujian Otomatis**:
+   ```bash
+   php artisan test
+   ```
+
+6. **Jalankan Server**:
+   ```bash
+   php artisan serve
+   ```
+   Akses aplikasi melalui browser di `http://127.0.0.1:8000` atau via Laragon `http://spj-dispersip.test`.
+
+---
+
+## 👨‍💻 Pengembang
+- **Nama**: Project Magang Mahasiswa UNISKA
+- **Instansi**: Dinas Perpustakaan dan Kearsipan Kota Banjarmasin
