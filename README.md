@@ -1,8 +1,8 @@
-# Aplikasi Laporan SPJ — DISPERSIP Kota Banjarmasin
+# Aplikasi Laporan SPJ Dispersip Banjarmasin
 
-Aplikasi web untuk mengelola dan memantau pengajuan **Surat Pertanggungjawaban (SPJ)** di **Dinas Perpustakaan dan Kearsipan Kota Banjarmasin**.
+Aplikasi web sederhana untuk mengelola pengajuan berkas **Surat Pertanggungjawaban (SPJ)** di lingkungan **Dinas Perpustakaan dan Kearsipan Kota Banjarmasin**.
 
-Project ini dibuat menggunakan **Laravel 10**, **MySQL**, dan **Bootstrap 5** sebagai bagian dari portofolio magang/PKL mahasiswa UNISKA.
+Project ini dibuat dengan **Laravel**, **MySQL**, dan **Bootstrap** untuk portofolio magang mahasiswa UNISKA.
 
 ---
 
