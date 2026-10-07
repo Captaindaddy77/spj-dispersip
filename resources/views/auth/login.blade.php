@@ -26,7 +26,7 @@
             <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
                 <div class="card-header bg-white border-0 pt-4 pb-2 text-center">
                     <div class="mb-3">
-                        <img src="{{ asset('images/logo.webp') }}" alt="Logo Banjarmasin" width="60" class="img-fluid drop-shadow">
+                        <img src="{{ asset('images/logo.png') }}" alt="Logo Banjarmasin" width="60" class="img-fluid drop-shadow">
                     </div>
                     <h4 class="fw-bold mb-1 text-dark">Sistem Laporan SPJ</h4>
                     <p class="text-muted small mb-0">Dinas Perpustakaan & Kearsipan Kota Banjarmasin</p>

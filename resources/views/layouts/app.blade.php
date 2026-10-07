@@ -43,7 +43,8 @@
         .sidebar {
             width: var(--sidebar-width);
             min-height: 100vh;
-            background-color: var(--primary-navy) !important;
+            background-color: #ffffff !important;
+            border-right: 1px solid #e2e8f0;
             transition: all 0.3s ease-in-out;
             z-index: 1040;
             position: fixed;
@@ -55,7 +56,6 @@
         .brand-icon {
             width: 36px;
             height: 36px;
-            background: linear-gradient(135deg, #0d6efd, #0b5ed7);
             border-radius: 8px;
             display: flex;
             align-items: center;
@@ -69,20 +69,19 @@
             padding: 9px 14px;
             font-size: 0.9rem;
             font-weight: 500;
-            color: rgba(255, 255, 255, 0.75);
+            color: #475569;
             transition: all 0.15s ease;
         }
 
         .sidebar .nav-link:hover {
-            color: #ffffff;
-            background-color: rgba(255, 255, 255, 0.08);
+            color: var(--accent-blue);
+            background-color: #f1f5f9;
         }
 
         .sidebar .nav-link.active {
-            background-color: var(--accent-blue);
-            color: #ffffff;
+            background-color: rgba(13, 110, 253, 0.1);
+            color: var(--accent-blue);
             font-weight: 600;
-            box-shadow: 0 4px 12px rgba(13, 110, 253, 0.3);
         }
 
         /* Main Content Wrapper */

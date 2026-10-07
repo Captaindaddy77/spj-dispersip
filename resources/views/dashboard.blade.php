@@ -6,26 +6,27 @@
 {{-- Header Sapaan --}}
 <div class="row mb-4">
     <div class="col-12">
-        <div class="card border-0 bg-primary text-white shadow-sm rounded-4 overflow-hidden">
+        <div class="card border-0 bg-white shadow-sm rounded-4 overflow-hidden">
             <div class="card-body p-4 p-md-5">
                 <div class="row align-items-center">
                     <div class="col-lg-8">
-                        <span class="badge bg-white text-primary px-3 py-2 rounded-pill fw-semibold mb-3">
+                        <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-semibold mb-3">
                             <i class="bi bi-shield-check me-1"></i> Sesi Aktif
                         </span>
-                        <h2 class="fw-bold mb-2">Selamat datang, {{ $user->name }}</h2>
-                        <h5 class="fw-normal opacity-90 mb-3">
-                            Role Anda: <strong class="badge bg-light text-dark fs-6">{{ $user->role }}</strong>
+                        <h2 class="fw-bold mb-2 text-dark">Selamat datang, {{ $user->name }}</h2>
+                        <h5 class="fw-normal text-muted mb-3">
+                            Role Anda: <strong class="badge bg-secondary bg-opacity-10 text-dark border fs-6">{{ $user->role }}</strong>
                             @if ($user->isBidang())
-                                <span class="badge bg-success ms-1 fs-6">User Bidang</span>
+                                <span class="badge bg-success bg-opacity-10 text-success border ms-1 fs-6">User Bidang</span>
                             @endif
                         </h5>
-                        <p class="mb-0 text-white-50">
-                            Aplikasi Laporan SPJ &mdash; Dinas Perpustakaan dan Kearsipan Kota Banjarmasin.
+                        <p class="mb-0 text-secondary">
+                            Sistem Informasi Laporan Surat Pertanggungjawaban (SPJ)<br>
+                            Dinas Perpustakaan dan Kearsipan Kota Banjarmasin.
                         </p>
                     </div>
-                    <div class="col-lg-4 text-end d-none d-lg-block">
-                        <img src="{{ asset('images/logo.webp') }}" alt="Logo" class="img-fluid drop-shadow opacity-75" style="max-height: 120px;">
+                    <div class="col-lg-4 text-center text-lg-end mt-4 mt-lg-0">
+                        <img src="{{ asset('images/logo.png') }}" alt="Logo Banjarmasin" class="img-fluid drop-shadow" style="max-height: 220px;">
                     </div>
                 </div>
             </div>
