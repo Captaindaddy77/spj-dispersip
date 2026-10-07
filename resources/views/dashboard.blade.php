@@ -3,9 +3,10 @@
 @section('title', 'Dashboard')
 
 @section('content')
+{{-- Header Sapaan --}}
 <div class="row mb-4">
     <div class="col-12">
-        <div class="card border-0 bg-primary text-white shadow-sm rounded-4 overflow-hidden position-relative">
+        <div class="card border-0 bg-primary text-white shadow-sm rounded-4 overflow-hidden">
             <div class="card-body p-4 p-md-5">
                 <div class="row align-items-center">
                     <div class="col-lg-8">
@@ -32,134 +33,274 @@
     </div>
 </div>
 
-<div class="row g-4">
-    <!-- Informasi Profil Akun -->
-    <div class="col-12 col-md-6 col-lg-4">
-        <div class="card h-100 border-0 shadow-sm rounded-3">
-            <div class="card-header bg-white border-0 pt-4 pb-0">
-                <div class="d-flex align-items-center gap-2">
-                    <div class="bg-primary bg-opacity-10 text-primary p-2 rounded-3">
-                        <i class="bi bi-person-fill fs-5"></i>
-                    </div>
-                    <h5 class="card-title fw-bold mb-0">Informasi Pengguna</h5>
-                </div>
-            </div>
-            <div class="card-body">
-                <table class="table table-borderless table-sm mb-0">
-                    <tbody>
-                        <tr>
-                            <td class="text-muted ps-0" style="width: 35%;">Nama</td>
-                            <td class="fw-semibold">: {{ $user->name }}</td>
-                        </tr>
-                        <tr>
-                            <td class="text-muted ps-0">Email</td>
-                            <td class="fw-semibold">: {{ $user->email }}</td>
-                        </tr>
-                        <tr>
-                            <td class="text-muted ps-0">Role</td>
-                            <td class="fw-semibold">: 
-                                <span class="badge {{ $user->isBidang() ? 'bg-success' : ($user->role === 'Administrator' ? 'bg-danger' : ($user->role === 'Verifikator' ? 'bg-info text-dark' : 'bg-warning text-dark')) }}">
-                                    {{ $user->role }}
-                                </span>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td class="text-muted ps-0">Kategori</td>
-                            <td class="fw-semibold">: 
-                                @if ($user->isBidang())
-                                    <span class="text-success fw-bold">User Bidang (Pembuat SPJ)</span>
-                                @elseif ($user->role === 'Administrator')
-                                    <span class="text-danger fw-bold">Administrator Sistem</span>
-                                @elseif ($user->role === 'Verifikator')
-                                    <span class="text-info fw-bold">Pemeriksa Berkas SPJ</span>
-                                @elseif ($user->role === 'Bendahara')
-                                    <span class="text-warning fw-bold">Pencairan Dana SPJ</span>
-                                @endif
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
+{{-- Statistik Ringkas Sesuai Role --}}
+<div class="row g-3 mb-4">
 
-    <!-- Wewenang & Hak Akses Sesuai Role -->
-    <div class="col-12 col-md-6 col-lg-4">
-        <div class="card h-100 border-0 shadow-sm rounded-3">
-            <div class="card-header bg-white border-0 pt-4 pb-0">
-                <div class="d-flex align-items-center gap-2">
-                    <div class="bg-info bg-opacity-10 text-info p-2 rounded-3">
-                        <i class="bi bi-shield-lock-fill fs-5"></i>
+    {{-- ================== ADMIN STATS ================== --}}
+    @if ($user->role === 'Administrator')
+        <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-3 h-100">
+                <div class="card-body p-3 text-center">
+                    <div class="bg-danger bg-opacity-10 text-danger rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="width:48px;height:48px">
+                        <i class="bi bi-people-fill fs-4"></i>
                     </div>
-                    <h5 class="card-title fw-bold mb-0">Tugas & Hak Akses</h5>
+                    <div class="fs-2 fw-extrabold text-dark">{{ $stats['total_users'] ?? 0 }}</div>
+                    <div class="small text-muted">Total User</div>
                 </div>
             </div>
-            <div class="card-body">
-                @if ($user->role === 'Administrator')
-                    <p class="text-muted small mb-2">Memiliki kontrol penuh sistem:</p>
-                    <ul class="list-unstyled small mb-0">
-                        <li class="mb-1"><i class="bi bi-check-circle text-success me-1"></i> Manajemen akun user & role</li>
-                        <li class="mb-1"><i class="bi bi-check-circle text-success me-1"></i> Konfigurasi aplikasi & database</li>
-                        <li class="mb-1"><i class="bi bi-check-circle text-success me-1"></i> Monitoring aktivitas sistem</li>
-                    </ul>
-                @elseif ($user->role === 'Verifikator')
-                    <p class="text-muted small mb-2">Pemeriksaan kelengkapan dan keabsahan SPJ:</p>
-                    <ul class="list-unstyled small mb-0">
-                        <li class="mb-1"><i class="bi bi-check-circle text-info me-1"></i> Memeriksa pengajuan SPJ dari Bidang</li>
-                        <li class="mb-1"><i class="bi bi-check-circle text-info me-1"></i> Memberi catatan revisi jika berkas kurang</li>
-                        <li class="mb-1"><i class="bi bi-check-circle text-info me-1"></i> Meneruskan SPJ yang valid ke Bendahara</li>
-                    </ul>
-                @elseif ($user->role === 'Bendahara')
-                    <p class="text-muted small mb-2">Pemeriksaan akhir anggaran & pencairan:</p>
-                    <ul class="list-unstyled small mb-0">
-                        <li class="mb-1"><i class="bi bi-check-circle text-warning me-1"></i> Memeriksa SPJ yang telah diverifikasi</li>
-                        <li class="mb-1"><i class="bi bi-check-circle text-warning me-1"></i> Memberi catatan revisi bendahara jika perlu</li>
-                        <li class="mb-1"><i class="bi bi-check-circle text-warning me-1"></i> Finalisasi dan pembayaran SPJ (Selesai)</li>
-                    </ul>
-                @elseif ($user->isBidang())
-                    <p class="text-muted small mb-2">Unit pelaksana kegiatan (User Bidang):</p>
-                    <ul class="list-unstyled small mb-0">
-                        <li class="mb-1"><i class="bi bi-check-circle text-success me-1"></i> Menginput nomor SPJ resmi secara manual</li>
-                        <li class="mb-1"><i class="bi bi-check-circle text-success me-1"></i> Mengisi rincian sub kegiatan & jumlah uang</li>
-                        <li class="mb-1"><i class="bi bi-check-circle text-success me-1"></i> Mengirim berkas ke Verifikator</li>
-                    </ul>
-                @endif
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-3 h-100">
+                <div class="card-body p-3 text-center">
+                    <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="width:48px;height:48px">
+                        <i class="bi bi-folder2-open fs-4"></i>
+                    </div>
+                    <div class="fs-2 fw-extrabold text-dark">{{ $stats['total_spj'] ?? 0 }}</div>
+                    <div class="small text-muted">Total SPJ</div>
+                </div>
             </div>
         </div>
-    </div>
+        <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-3 h-100">
+                <div class="card-body p-3 text-center">
+                    <div class="bg-warning bg-opacity-10 text-warning rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="width:48px;height:48px">
+                        <i class="bi bi-hourglass-split fs-4"></i>
+                    </div>
+                    <div class="fs-2 fw-extrabold text-dark">{{ $stats['spj_proses'] ?? 0 }}</div>
+                    <div class="small text-muted">Sedang Proses</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-3 h-100">
+                <div class="card-body p-3 text-center">
+                    <div class="bg-success bg-opacity-10 text-success rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="width:48px;height:48px">
+                        <i class="bi bi-check-circle-fill fs-4"></i>
+                    </div>
+                    <div class="fs-2 fw-extrabold text-dark">{{ $stats['spj_selesai'] ?? 0 }}</div>
+                    <div class="small text-muted">Selesai</div>
+                </div>
+            </div>
+        </div>
 
-    <!-- Status Database & Fondasi Sistem -->
-    <div class="col-12 col-lg-4">
-        <div class="card h-100 border-0 shadow-sm rounded-3">
-            <div class="card-header bg-white border-0 pt-4 pb-0">
-                <div class="d-flex align-items-center gap-2">
-                    <div class="bg-success bg-opacity-10 text-success p-2 rounded-3">
-                        <i class="bi bi-database-check fs-5"></i>
+    {{-- ================== USER BIDANG STATS ================== --}}
+    @elseif ($user->isBidang())
+        <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-3 h-100">
+                <div class="card-body p-3 text-center">
+                    <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="width:48px;height:48px">
+                        <i class="bi bi-file-earmark-text fs-4"></i>
                     </div>
-                    <h5 class="card-title fw-bold mb-0">Status Sistem & Data</h5>
+                    <div class="fs-2 fw-extrabold text-dark">{{ $stats['total_pengajuan'] ?? 0 }}</div>
+                    <div class="small text-muted">Total Pengajuan</div>
                 </div>
             </div>
-            <div class="card-body">
-                <ul class="list-group list-group-flush small">
-                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
-                        <span>Database MySQL</span>
-                        <span class="badge bg-success-subtle text-success border border-success-subtle">Terhubung (spj_dispersip)</span>
-                    </li>
-                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
-                        <span>Tabel <code>pengajuan_spj</code></span>
-                        <span class="badge bg-success-subtle text-success border border-success-subtle">Siap (Tersedia)</span>
-                    </li>
-                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
-                        <span>Model <code>PengajuanSpj</code></span>
-                        <span class="badge bg-success-subtle text-success border border-success-subtle">Terkonfigurasi</span>
-                    </li>
-                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
-                        <span>Relasi User & PengajuanSpj</span>
-                        <span class="badge bg-success-subtle text-success border border-success-subtle">1 to Many (Aktif)</span>
-                    </li>
-                </ul>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-3 h-100">
+                <div class="card-body p-3 text-center">
+                    <div class="bg-secondary bg-opacity-10 text-secondary rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="width:48px;height:48px">
+                        <i class="bi bi-pencil-square fs-4"></i>
+                    </div>
+                    <div class="fs-2 fw-extrabold text-dark">{{ $stats['draft'] ?? 0 }}</div>
+                    <div class="small text-muted">Draft</div>
+                </div>
             </div>
         </div>
-    </div>
+        <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-3 h-100">
+                <div class="card-body p-3 text-center">
+                    <div class="bg-danger bg-opacity-10 text-danger rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="width:48px;height:48px">
+                        <i class="bi bi-arrow-return-left fs-4"></i>
+                    </div>
+                    <div class="fs-2 fw-extrabold text-dark">{{ $stats['revisi'] ?? 0 }}</div>
+                    <div class="small text-muted">Perlu Revisi</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-3 h-100">
+                <div class="card-body p-3 text-center">
+                    <div class="bg-success bg-opacity-10 text-success rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="width:48px;height:48px">
+                        <i class="bi bi-check-circle-fill fs-4"></i>
+                    </div>
+                    <div class="fs-2 fw-extrabold text-dark">{{ $stats['selesai'] ?? 0 }}</div>
+                    <div class="small text-muted">Selesai</div>
+                </div>
+            </div>
+        </div>
+
+    {{-- ================== VERIFIKATOR STATS ================== --}}
+    @elseif ($user->role === 'Verifikator')
+        <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-3 h-100">
+                <div class="card-body p-3 text-center">
+                    <div class="bg-info bg-opacity-10 text-info rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="width:48px;height:48px">
+                        <i class="bi bi-inbox-fill fs-4"></i>
+                    </div>
+                    <div class="fs-2 fw-extrabold text-dark">{{ $stats['menunggu_verifikasi'] ?? 0 }}</div>
+                    <div class="small text-muted">Menunggu Verifikasi</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-3 h-100">
+                <div class="card-body p-3 text-center">
+                    <div class="bg-warning bg-opacity-10 text-warning rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="width:48px;height:48px">
+                        <i class="bi bi-arrow-right-circle fs-4"></i>
+                    </div>
+                    <div class="fs-2 fw-extrabold text-dark">{{ $stats['sudah_diteruskan'] ?? 0 }}</div>
+                    <div class="small text-muted">Diteruskan ke Bendahara</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-3 h-100">
+                <div class="card-body p-3 text-center">
+                    <div class="bg-danger bg-opacity-10 text-danger rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="width:48px;height:48px">
+                        <i class="bi bi-arrow-return-left fs-4"></i>
+                    </div>
+                    <div class="fs-2 fw-extrabold text-dark">{{ $stats['revisi_dikembalikan'] ?? 0 }}</div>
+                    <div class="small text-muted">Dikembalikan Revisi</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-3 h-100">
+                <div class="card-body p-3 text-center">
+                    <div class="bg-success bg-opacity-10 text-success rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="width:48px;height:48px">
+                        <i class="bi bi-check-circle-fill fs-4"></i>
+                    </div>
+                    <div class="fs-2 fw-extrabold text-dark">{{ $stats['selesai'] ?? 0 }}</div>
+                    <div class="small text-muted">SPJ Selesai</div>
+                </div>
+            </div>
+        </div>
+
+    {{-- ================== BENDAHARA STATS ================== --}}
+    @elseif ($user->role === 'Bendahara')
+        <div class="col-6 col-lg-4">
+            <div class="card border-0 shadow-sm rounded-3 h-100">
+                <div class="card-body p-3 text-center">
+                    <div class="bg-warning bg-opacity-10 text-warning rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="width:48px;height:48px">
+                        <i class="bi bi-cash-coin fs-4"></i>
+                    </div>
+                    <div class="fs-2 fw-extrabold text-dark">{{ $stats['menunggu_pencairan'] ?? 0 }}</div>
+                    <div class="small text-muted">Menunggu Pencairan</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-4">
+            <div class="card border-0 shadow-sm rounded-3 h-100">
+                <div class="card-body p-3 text-center">
+                    <div class="bg-danger bg-opacity-10 text-danger rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="width:48px;height:48px">
+                        <i class="bi bi-arrow-return-left fs-4"></i>
+                    </div>
+                    <div class="fs-2 fw-extrabold text-dark">{{ $stats['revisi_dikembalikan'] ?? 0 }}</div>
+                    <div class="small text-muted">Dikembalikan Revisi</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-lg-4">
+            <div class="card border-0 shadow-sm rounded-3 h-100">
+                <div class="card-body p-3 text-center">
+                    <div class="bg-success bg-opacity-10 text-success rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="width:48px;height:48px">
+                        <i class="bi bi-check-circle-fill fs-4"></i>
+                    </div>
+                    <div class="fs-2 fw-extrabold text-dark">{{ $stats['selesai_dicairkan'] ?? 0 }}</div>
+                    <div class="small text-muted">Selesai Dicairkan</div>
+                </div>
+            </div>
+        </div>
+    @endif
+</div>
+
+{{-- Akses Cepat --}}
+<div class="row g-3">
+    @if ($user->role === 'Administrator')
+        <div class="col-12 col-md-4">
+            <a href="{{ route('admin.users') }}" class="card border-0 shadow-sm rounded-3 text-decoration-none h-100">
+                <div class="card-body p-4 d-flex align-items-center gap-3">
+                    <div class="bg-danger bg-opacity-10 text-danger rounded-3 p-3"><i class="bi bi-people-fill fs-4"></i></div>
+                    <div><div class="fw-bold text-dark">Data User & Role</div><small class="text-muted">Kelola akun dan hak akses</small></div>
+                </div>
+            </a>
+        </div>
+        <div class="col-12 col-md-4">
+            <a href="{{ route('admin.spj.index') }}" class="card border-0 shadow-sm rounded-3 text-decoration-none h-100">
+                <div class="card-body p-4 d-flex align-items-center gap-3">
+                    <div class="bg-primary bg-opacity-10 text-primary rounded-3 p-3"><i class="bi bi-folder2-open fs-4"></i></div>
+                    <div><div class="fw-bold text-dark">Data Pengajuan SPJ</div><small class="text-muted">Pantau seluruh SPJ</small></div>
+                </div>
+            </a>
+        </div>
+        <div class="col-12 col-md-4">
+            <a href="{{ route('admin.spj.history') }}" class="card border-0 shadow-sm rounded-3 text-decoration-none h-100">
+                <div class="card-body p-4 d-flex align-items-center gap-3">
+                    <div class="bg-success bg-opacity-10 text-success rounded-3 p-3"><i class="bi bi-clock-history fs-4"></i></div>
+                    <div><div class="fw-bold text-dark">Riwayat Pengajuan</div><small class="text-muted">Arsip SPJ selesai</small></div>
+                </div>
+            </a>
+        </div>
+    @elseif ($user->isBidang())
+        <div class="col-12 col-md-4">
+            <a href="{{ route('bidang.spj.create') }}" class="card border-0 shadow-sm rounded-3 text-decoration-none h-100">
+                <div class="card-body p-4 d-flex align-items-center gap-3">
+                    <div class="bg-primary bg-opacity-10 text-primary rounded-3 p-3"><i class="bi bi-plus-circle fs-4"></i></div>
+                    <div><div class="fw-bold text-dark">Buat Pengajuan Baru</div><small class="text-muted">Input SPJ baru</small></div>
+                </div>
+            </a>
+        </div>
+        <div class="col-12 col-md-4">
+            <a href="{{ route('bidang.spj.index') }}" class="card border-0 shadow-sm rounded-3 text-decoration-none h-100">
+                <div class="card-body p-4 d-flex align-items-center gap-3">
+                    <div class="bg-info bg-opacity-10 text-info rounded-3 p-3"><i class="bi bi-file-earmark-check fs-4"></i></div>
+                    <div><div class="fw-bold text-dark">Pengajuan Saya</div><small class="text-muted">Kelola berkas SPJ</small></div>
+                </div>
+            </a>
+        </div>
+        <div class="col-12 col-md-4">
+            <a href="{{ route('bidang.spj.history') }}" class="card border-0 shadow-sm rounded-3 text-decoration-none h-100">
+                <div class="card-body p-4 d-flex align-items-center gap-3">
+                    <div class="bg-success bg-opacity-10 text-success rounded-3 p-3"><i class="bi bi-clock-history fs-4"></i></div>
+                    <div><div class="fw-bold text-dark">Riwayat Pengajuan</div><small class="text-muted">Lacak proses SPJ</small></div>
+                </div>
+            </a>
+        </div>
+    @elseif ($user->role === 'Verifikator')
+        <div class="col-12 col-md-6">
+            <a href="{{ route('verifikator.spj.index') }}" class="card border-0 shadow-sm rounded-3 text-decoration-none h-100">
+                <div class="card-body p-4 d-flex align-items-center gap-3">
+                    <div class="bg-info bg-opacity-10 text-info rounded-3 p-3"><i class="bi bi-inbox-fill fs-4"></i></div>
+                    <div><div class="fw-bold text-dark">Pengajuan Masuk</div><small class="text-muted">Periksa kelengkapan SPJ</small></div>
+                </div>
+            </a>
+        </div>
+        <div class="col-12 col-md-6">
+            <a href="{{ route('verifikator.spj.history') }}" class="card border-0 shadow-sm rounded-3 text-decoration-none h-100">
+                <div class="card-body p-4 d-flex align-items-center gap-3">
+                    <div class="bg-success bg-opacity-10 text-success rounded-3 p-3"><i class="bi bi-patch-check-fill fs-4"></i></div>
+                    <div><div class="fw-bold text-dark">Riwayat Verifikasi</div><small class="text-muted">SPJ yang telah diperiksa</small></div>
+                </div>
+            </a>
+        </div>
+    @elseif ($user->role === 'Bendahara')
+        <div class="col-12 col-md-6">
+            <a href="{{ route('bendahara.spj.index') }}" class="card border-0 shadow-sm rounded-3 text-decoration-none h-100">
+                <div class="card-body p-4 d-flex align-items-center gap-3">
+                    <div class="bg-warning bg-opacity-10 text-warning rounded-3 p-3"><i class="bi bi-cash-coin fs-4"></i></div>
+                    <div><div class="fw-bold text-dark">Pengajuan Masuk</div><small class="text-muted">Proses pencairan dana</small></div>
+                </div>
+            </a>
+        </div>
+        <div class="col-12 col-md-6">
+            <a href="{{ route('bendahara.spj.history') }}" class="card border-0 shadow-sm rounded-3 text-decoration-none h-100">
+                <div class="card-body p-4 d-flex align-items-center gap-3">
+                    <div class="bg-success bg-opacity-10 text-success rounded-3 p-3"><i class="bi bi-journal-check fs-4"></i></div>
+                    <div><div class="fw-bold text-dark">Riwayat Pengajuan</div><small class="text-muted">Arsip pencairan SPJ</small></div>
+                </div>
+            </a>
+        </div>
+    @endif
 </div>
 @endsection

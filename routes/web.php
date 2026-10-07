@@ -37,7 +37,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/spj/history', [AdminSpjController::class, 'history'])->name('spj.history');
     });
 
-    // ================= RUTE USER BIDANG (Sekretariat, BINWAS, Pengelolaan Kearsipan, PPKM) =================
+    // ================= RUTE USER BIDANG =================
     Route::middleware('role:bidang')->prefix('bidang')->name('bidang.')->group(function () {
         Route::get('/spj', [PengajuanSpjController::class, 'index'])->name('spj.index');
         Route::get('/spj/history', [PengajuanSpjController::class, 'history'])->name('spj.history');
@@ -47,17 +47,24 @@ Route::middleware('auth')->group(function () {
         Route::get('/spj/{id}/edit', [PengajuanSpjController::class, 'edit'])->name('spj.edit');
         Route::put('/spj/{id}', [PengajuanSpjController::class, 'update'])->name('spj.update');
         Route::delete('/spj/{id}', [PengajuanSpjController::class, 'destroy'])->name('spj.destroy');
+        Route::post('/spj/{id}/kirim', [PengajuanSpjController::class, 'kirim'])->name('spj.kirim');
     });
 
     // ================= RUTE VERIFIKATOR =================
     Route::middleware('role:Verifikator')->prefix('verifikator')->name('verifikator.')->group(function () {
         Route::get('/spj', [VerifikatorSpjController::class, 'index'])->name('spj.index');
         Route::get('/spj/history', [VerifikatorSpjController::class, 'history'])->name('spj.history');
+        Route::get('/spj/{id}', [VerifikatorSpjController::class, 'show'])->name('spj.show');
+        Route::post('/spj/{id}/approve', [VerifikatorSpjController::class, 'approve'])->name('spj.approve');
+        Route::post('/spj/{id}/revisi', [VerifikatorSpjController::class, 'revisi'])->name('spj.revisi');
     });
 
     // ================= RUTE BENDAHARA =================
     Route::middleware('role:Bendahara')->prefix('bendahara')->name('bendahara.')->group(function () {
         Route::get('/spj', [BendaharaSpjController::class, 'index'])->name('spj.index');
         Route::get('/spj/history', [BendaharaSpjController::class, 'history'])->name('spj.history');
+        Route::get('/spj/{id}', [BendaharaSpjController::class, 'show'])->name('spj.show');
+        Route::post('/spj/{id}/selesai', [BendaharaSpjController::class, 'selesai'])->name('spj.selesai');
+        Route::post('/spj/{id}/revisi', [BendaharaSpjController::class, 'revisi'])->name('spj.revisi');
     });
 });

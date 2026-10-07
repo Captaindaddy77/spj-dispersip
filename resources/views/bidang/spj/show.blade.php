@@ -27,7 +27,16 @@
                         <i class="bi bi-trash"></i>
                         <span>Hapus</span>
                     </button>
-                @else
+                @endif
+                
+                @if (in_array($spj->status, [\App\Models\PengajuanSpj::STATUS_DRAFT, \App\Models\PengajuanSpj::STATUS_REVISI_VERIFIKATOR, \App\Models\PengajuanSpj::STATUS_REVISI_BENDAHARA]))
+                    <button type="button" class="btn btn-primary btn-sm d-flex align-items-center gap-1 shadow-sm ms-2" data-bs-toggle="modal" data-bs-target="#kirimModal">
+                        <i class="bi bi-send"></i>
+                        <span>Kirim ke Verifikator</span>
+                    </button>
+                @endif
+
+                @if (!in_array($spj->status, [\App\Models\PengajuanSpj::STATUS_DRAFT, \App\Models\PengajuanSpj::STATUS_REVISI_VERIFIKATOR, \App\Models\PengajuanSpj::STATUS_REVISI_BENDAHARA]))
                     <span class="badge bg-secondary p-2 small">
                         <i class="bi bi-lock-fill me-1"></i> Terkunci (Sedang dalam proses verifikasi/finalisasi)
                     </span>
@@ -170,6 +179,23 @@
                                 <span class="text-dark">{{ $spj->updated_at->format('d/m/Y H:i') }}</span>
                             </li>
                         </ul>
+                        
+                        @if($spj->catatan_verifikator || $spj->catatan_bendahara)
+                            <hr>
+                            <h6 class="fw-bold text-danger mb-2">Catatan Revisi</h6>
+                            @if($spj->catatan_verifikator)
+                                <div class="alert alert-warning p-2 mb-2 small">
+                                    <strong class="d-block text-dark">Dari Verifikator:</strong>
+                                    {{ $spj->catatan_verifikator }}
+                                </div>
+                            @endif
+                            @if($spj->catatan_bendahara)
+                                <div class="alert alert-danger p-2 mb-0 small">
+                                    <strong class="d-block text-dark">Dari Bendahara:</strong>
+                                    {{ $spj->catatan_bendahara }}
+                                </div>
+                            @endif
+                        @endif
                     </div>
                 </div>
             </div>
@@ -225,6 +251,35 @@
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="btn btn-sm btn-danger">Ya, Hapus</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+@endif
+
+<!-- Modal Konfirmasi Kirim -->
+@if (in_array($spj->status, [\App\Models\PengajuanSpj::STATUS_DRAFT, \App\Models\PengajuanSpj::STATUS_REVISI_VERIFIKATOR, \App\Models\PengajuanSpj::STATUS_REVISI_BENDAHARA]))
+    <div class="modal fade text-start" id="kirimModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-0 pb-0">
+                    <h6 class="modal-title fw-bold text-primary">
+                        <i class="bi bi-send-fill me-1"></i> Kirim ke Verifikator
+                    </h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body small">
+                    <p>Apakah Anda yakin semua data dan bukti pembayaran sudah benar?</p>
+                    <p class="mb-0 text-muted">Setelah dikirim, berkas akan <strong>dikunci</strong> dan Anda tidak dapat mengubahnya sampai proses verifikasi selesai.</p>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Batal</button>
+                    <form action="{{ route('bidang.spj.kirim', $spj->id) }}" method="POST" class="d-inline">
+                        @csrf
+                        <button type="submit" class="btn btn-sm btn-primary">
+                            <i class="bi bi-send me-1"></i> Ya, Kirim Sekarang
+                        </button>
                     </form>
                 </div>
             </div>

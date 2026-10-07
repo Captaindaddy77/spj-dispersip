@@ -269,4 +269,37 @@ class PengajuanSpjController extends Controller
         return redirect()->route('bidang.spj.index')
             ->with('success', "Pengajuan SPJ [{$nomor}] berhasil dihapus.");
     }
+
+    /**
+     * Kirim pengajuan SPJ ke Verifikator.
+     * Boleh dari status DRAFT, REVISI_VERIFIKATOR, atau REVISI_BENDAHARA.
+     */
+    public function kirim(int $id): RedirectResponse
+    {
+        $spj = PengajuanSpj::findOrFail($id);
+
+        // PROTEKSI BACKEND: Kepemilikan data
+        if ($spj->user_id !== Auth::id()) {
+            abort(403, 'Akses ditolak. Anda tidak berhak mengirim pengajuan SPJ ini.');
+        }
+
+        // Hanya boleh kirim dari status berikut
+        $allowedStatuses = [
+            PengajuanSpj::STATUS_DRAFT,
+            PengajuanSpj::STATUS_REVISI_VERIFIKATOR,
+            PengajuanSpj::STATUS_REVISI_BENDAHARA,
+        ];
+
+        if (!in_array($spj->status, $allowedStatuses)) {
+            abort(403, 'Pengajuan SPJ ini tidak dapat dikirim karena statusnya: ' . $spj->status);
+        }
+
+        $spj->update([
+            'status' => PengajuanSpj::STATUS_DIKIRIM_KE_VERIFIKATOR,
+            'tanggal_dikirim' => now(),
+        ]);
+
+        return redirect()->route('bidang.spj.index')
+            ->with('success', "Pengajuan SPJ [{$spj->nomor_spj}] berhasil dikirim ke Verifikator.");
+    }
 }
