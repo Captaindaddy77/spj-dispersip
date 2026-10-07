@@ -120,12 +120,12 @@ Gunakan kredensial berikut untuk melakukan testing awal setelah menjalankan `mig
 
 | Role | Email | Password |
 |---|---|---|
-| **Administrator** | `admin@dispersip.com` | `password` |
-| **Verifikator** | `verifikator@dispersip.com` | `password` |
-| **Bendahara** | `bendahara@dispersip.com` | `password` |
-| **Sekretariat** | `sekretariat@dispersip.com` | `password` |
-| **BINWAS** | `binwas@dispersip.com` | `password` |
-| **Pengelolaan Kearsipan** | `kearsipan@dispersip.com` | `password` |
-| **PPKM** | `ppkm@dispersip.com` | `password` |
+| **Administrator** | `admin@dispersip.test` | `password` |
+| **Verifikator** | `verifikator@dispersip.test` | `password` |
+| **Bendahara** | `bendahara@dispersip.test` | `password` |
+| **Sekretariat** | `sekretariat@dispersip.test` | `password` |
+| **BINWAS** | `binwas@dispersip.test` | `password` |
+| **Pengelolaan Kearsipan** | `pengelolaan@dispersip.test` | `password` |
+| **PPKM** | `ppkm@dispersip.test` | `password` |
 
 *(Setiap password telah di-hash di dalam database untuk keamanan)*
