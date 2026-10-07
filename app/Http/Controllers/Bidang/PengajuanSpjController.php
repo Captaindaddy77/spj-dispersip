@@ -160,9 +160,15 @@ class PengajuanSpjController extends Controller
             abort(403, 'Akses ditolak. Anda tidak berhak mengubah data pengajuan SPJ milik bidang lain.');
         }
 
-        // PROTEKSI BACKEND 2: Hanya status DRAFT yang boleh diedit
-        if ($spj->status !== PengajuanSpj::STATUS_DRAFT) {
-            abort(403, 'Pengajuan SPJ ini sudah tidak berstatus DRAFT dan tidak dapat diedit kembali.');
+        // PROTEKSI BACKEND 2: Hanya status DRAFT atau REVISI yang boleh diedit
+        $allowedEditStatuses = [
+            PengajuanSpj::STATUS_DRAFT,
+            PengajuanSpj::STATUS_REVISI_VERIFIKATOR,
+            PengajuanSpj::STATUS_REVISI_BENDAHARA,
+        ];
+        
+        if (!in_array($spj->status, $allowedEditStatuses)) {
+            abort(403, 'Pengajuan SPJ ini sedang diproses dan tidak dapat diedit kembali.');
         }
 
         return view('bidang.spj.edit', compact('spj'));
@@ -180,9 +186,15 @@ class PengajuanSpjController extends Controller
             abort(403, 'Akses ditolak. Anda tidak berhak memperbarui pengajuan SPJ ini.');
         }
 
-        // PROTEKSI BACKEND 2: Hanya status DRAFT yang boleh diubah
-        if ($spj->status !== PengajuanSpj::STATUS_DRAFT) {
-            abort(403, 'Pengajuan SPJ ini sudah tidak berstatus DRAFT dan tidak dapat diubah.');
+        // PROTEKSI BACKEND 2: Hanya status DRAFT atau REVISI yang boleh diubah
+        $allowedEditStatuses = [
+            PengajuanSpj::STATUS_DRAFT,
+            PengajuanSpj::STATUS_REVISI_VERIFIKATOR,
+            PengajuanSpj::STATUS_REVISI_BENDAHARA,
+        ];
+        
+        if (!in_array($spj->status, $allowedEditStatuses)) {
+            abort(403, 'Pengajuan SPJ ini sedang diproses dan tidak dapat diubah.');
         }
 
         $validated = $request->validate([
@@ -292,6 +304,11 @@ class PengajuanSpjController extends Controller
 
         if (!in_array($spj->status, $allowedStatuses)) {
             abort(403, 'Pengajuan SPJ ini tidak dapat dikirim karena statusnya: ' . $spj->status);
+        }
+
+        // PROTEKSI BACKEND: Pastikan bukti pembayaran sudah diupload
+        if (empty($spj->bukti_pembayaran)) {
+            return back()->with('error', 'Gagal mengirim pengajuan. Bukti pembayaran wajib diunggah sebelum dapat dikirim ke Verifikator.');
         }
 
         $spj->update([

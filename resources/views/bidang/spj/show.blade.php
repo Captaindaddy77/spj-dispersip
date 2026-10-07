@@ -16,29 +16,32 @@
                 </h4>
             </div>
 
-            <!-- Action Buttons: Edit and Delete ONLY when status is DRAFT -->
+            <!-- Action Buttons: Edit and Delete -->
             <div class="d-flex align-items-center gap-2">
-                @if ($spj->status === 'DRAFT')
+                @if (in_array($spj->status, [\App\Models\PengajuanSpj::STATUS_DRAFT, \App\Models\PengajuanSpj::STATUS_REVISI_VERIFIKATOR, \App\Models\PengajuanSpj::STATUS_REVISI_BENDAHARA]))
                     <a href="{{ route('bidang.spj.edit', $spj->id) }}" class="btn btn-warning btn-sm d-flex align-items-center gap-1 shadow-sm">
                         <i class="bi bi-pencil-square"></i>
                         <span>Edit Pengajuan</span>
                     </a>
+                    
+                    @if ($spj->status === 'DRAFT')
                     <button type="button" class="btn btn-danger btn-sm d-flex align-items-center gap-1 shadow-sm" data-bs-toggle="modal" data-bs-target="#deleteDetailModal">
                         <i class="bi bi-trash"></i>
                         <span>Hapus</span>
                     </button>
+                    @endif
                 @endif
                 
                 @if (in_array($spj->status, [\App\Models\PengajuanSpj::STATUS_DRAFT, \App\Models\PengajuanSpj::STATUS_REVISI_VERIFIKATOR, \App\Models\PengajuanSpj::STATUS_REVISI_BENDAHARA]))
                     <button type="button" class="btn btn-primary btn-sm d-flex align-items-center gap-1 shadow-sm ms-2" data-bs-toggle="modal" data-bs-target="#kirimModal">
                         <i class="bi bi-send"></i>
-                        <span>Kirim ke Verifikator</span>
+                        <span>{{ $spj->status === 'DRAFT' ? 'Kirim ke Verifikator' : 'Kirim Ulang ke Verifikator' }}</span>
                     </button>
                 @endif
 
                 @if (!in_array($spj->status, [\App\Models\PengajuanSpj::STATUS_DRAFT, \App\Models\PengajuanSpj::STATUS_REVISI_VERIFIKATOR, \App\Models\PengajuanSpj::STATUS_REVISI_BENDAHARA]))
                     <span class="badge bg-secondary p-2 small">
-                        <i class="bi bi-lock-fill me-1"></i> Terkunci (Sedang dalam proses verifikasi/finalisasi)
+                        <i class="bi bi-lock-fill me-1"></i> Terkunci (Sedang diproses)
                     </span>
                 @endif
             </div>
@@ -265,20 +268,19 @@
             <div class="modal-content">
                 <div class="modal-header border-0 pb-0">
                     <h6 class="modal-title fw-bold text-primary">
-                        <i class="bi bi-send-fill me-1"></i> Kirim ke Verifikator
+                        <i class="bi bi-send-fill me-1"></i> Konfirmasi Kirim
                     </h6>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body small">
-                    <p>Apakah Anda yakin semua data dan bukti pembayaran sudah benar?</p>
-                    <p class="mb-0 text-muted">Setelah dikirim, berkas akan <strong>dikunci</strong> dan Anda tidak dapat mengubahnya sampai proses verifikasi selesai.</p>
+                    <p class="mb-0">Apakah Anda yakin ingin mengirim pengajuan ini ke Verifikator?</p>
                 </div>
                 <div class="modal-footer border-0 pt-0">
                     <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Batal</button>
                     <form action="{{ route('bidang.spj.kirim', $spj->id) }}" method="POST" class="d-inline">
                         @csrf
                         <button type="submit" class="btn btn-sm btn-primary">
-                            <i class="bi bi-send me-1"></i> Ya, Kirim Sekarang
+                            <i class="bi bi-send me-1"></i> Ya, Kirim
                         </button>
                     </form>
                 </div>

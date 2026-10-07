@@ -20,13 +20,13 @@
                 @if ($spj->status === 'DIKIRIM_KE_VERIFIKATOR')
                     <button type="button" class="btn btn-danger btn-sm d-flex align-items-center gap-1 shadow-sm" data-bs-toggle="modal" data-bs-target="#revisiModal">
                         <i class="bi bi-arrow-return-left"></i>
-                        <span>Kembalikan Revisi</span>
+                        <span>KEMBALIKAN UNTUK REVISI</span>
                     </button>
                     <form action="{{ route('verifikator.spj.approve', $spj->id) }}" method="POST" class="d-inline">
                         @csrf
-                        <button type="submit" class="btn btn-success btn-sm d-flex align-items-center gap-1 shadow-sm ms-2" onclick="return confirm('Anda yakin ingin menyetujui dan meneruskan berkas ini ke Bendahara?');">
+                        <button type="submit" class="btn btn-success btn-sm d-flex align-items-center gap-1 shadow-sm ms-2" onclick="return confirm('Apakah Anda yakin ingin menyetujui pengajuan ini?');">
                             <i class="bi bi-check-circle"></i>
-                            <span>Setujui & Teruskan</span>
+                            <span>SETUJUI</span>
                         </button>
                     </form>
                 @endif

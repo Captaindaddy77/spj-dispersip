@@ -20,13 +20,13 @@
                 @if ($spj->status === 'DIKIRIM_KE_BENDAHARA')
                     <button type="button" class="btn btn-danger btn-sm d-flex align-items-center gap-1 shadow-sm" data-bs-toggle="modal" data-bs-target="#revisiModal">
                         <i class="bi bi-arrow-return-left"></i>
-                        <span>Kembalikan Revisi</span>
+                        <span>KEMBALIKAN UNTUK REVISI</span>
                     </button>
                     <form action="{{ route('bendahara.spj.selesai', $spj->id) }}" method="POST" class="d-inline">
                         @csrf
-                        <button type="submit" class="btn btn-success btn-sm d-flex align-items-center gap-1 shadow-sm ms-2" onclick="return confirm('Anda yakin ingin memfinalisasi SPJ ini? Status akan berubah menjadi SELESAI.');">
+                        <button type="submit" class="btn btn-success btn-sm d-flex align-items-center gap-1 shadow-sm ms-2" onclick="return confirm('Apakah Anda yakin ingin menyelesaikan pengajuan SPJ ini?');">
                             <i class="bi bi-check-all"></i>
-                            <span>Finalisasi & Cairkan</span>
+                            <span>SELESAIKAN</span>
                         </button>
                     </form>
                 @endif

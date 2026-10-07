@@ -33,6 +33,7 @@ class SpjWorkflowTest extends TestCase
             'jumlah_uang' => 1500000,
             'uraian' => 'Konsumsi Rapat Rutin Bulanan',
             'status' => PengajuanSpj::STATUS_DRAFT,
+            'bukti_pembayaran' => 'dummy/path/bukti1.jpg',
         ]);
 
         // 2. Bidang Kirim ke Verifikator
@@ -76,6 +77,7 @@ class SpjWorkflowTest extends TestCase
             'jumlah_uang' => 500000,
             'uraian' => 'Pembelian ATK',
             'status' => PengajuanSpj::STATUS_DIKIRIM_KE_VERIFIKATOR,
+            'bukti_pembayaran' => 'dummy/path/bukti2.jpg',
         ]);
 
         $this->actingAs($verifikator)
