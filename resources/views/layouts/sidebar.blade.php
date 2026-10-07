@@ -7,8 +7,8 @@
 <div class="sidebar d-flex flex-column flex-shrink-0 p-3 bg-white border-end shadow-sm">
     <!-- Brand Header -->
     <a href="{{ route('dashboard') }}" class="d-flex align-items-center mb-3 mb-md-0 me-md-auto text-dark text-decoration-none px-2 py-1">
-        <div class="brand-icon me-2">
-            <img src="{{ asset('images/logo.png') }}" alt="Logo" width="30">
+        <div class="me-2 d-flex align-items-center justify-content-center">
+            <img src="{{ asset('images/logo.png') }}" alt="Logo" width="48">
         </div>
         <div>
             <span class="fs-6 fw-bold text-dark d-block tracking-wide">SPJ DISPERSIP</span>

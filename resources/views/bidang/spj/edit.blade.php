@@ -81,19 +81,18 @@
                             </label>
                             <div class="input-group">
                                 <span class="input-group-text bg-light text-muted">Rp</span>
-                                <input type="number" 
+                                <input type="text" 
                                        class="form-control @error('jumlah_uang') is-invalid @enderror" 
                                        id="jumlah_uang" 
                                        name="jumlah_uang" 
-                                       value="{{ old('jumlah_uang', (int) $spj->jumlah_uang) }}" 
-                                       min="0" 
-                                       step="1" 
+                                       value="{{ old('jumlah_uang', number_format($spj->jumlah_uang, 0, ',', '.')) }}" 
+                                       placeholder="1.500.000" 
                                        required>
                                 @error('jumlah_uang')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
-                            <div class="form-text small text-muted">Disimpan sebagai angka (Contoh: 1500000).</div>
+                            <div class="form-text small text-muted">Sistem otomatis mengatur formatnya. (Contoh: 1.500.000).</div>
                         </div>
 
                         <!-- Uraian -->
@@ -184,6 +183,18 @@
             previewContainer.classList.add('d-none');
         }
     }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const inputUang = document.getElementById('jumlah_uang');
+        inputUang.addEventListener('keyup', function(e) {
+            let val = this.value.replace(/[^0-9]/g, '');
+            if (val) {
+                this.value = parseInt(val, 10).toLocaleString('id-ID').replace(/,/g, '.');
+            } else {
+                this.value = '';
+            }
+        });
+    });
 </script>
 @endpush
 @endsection

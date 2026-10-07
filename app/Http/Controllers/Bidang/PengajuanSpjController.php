@@ -85,6 +85,13 @@ class PengajuanSpjController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        // Bersihkan format titik/rupiah menjadi angka murni sebelum divalidasi
+        if ($request->has('jumlah_uang')) {
+            $request->merge([
+                'jumlah_uang' => str_replace('.', '', $request->jumlah_uang)
+            ]);
+        }
+
         $validated = $request->validate([
             'nomor_spj' => ['required', 'string', 'max:255', 'unique:pengajuan_spj,nomor_spj'],
             'tanggal_pengajuan' => ['required', 'date'],
@@ -203,6 +210,13 @@ class PengajuanSpjController extends Controller
         
         if (!in_array($spj->status, $allowedEditStatuses)) {
             abort(403, 'Pengajuan SPJ ini sedang diproses dan tidak dapat diubah.');
+        }
+
+        // Bersihkan format titik/rupiah menjadi angka murni sebelum divalidasi
+        if ($request->has('jumlah_uang')) {
+            $request->merge([
+                'jumlah_uang' => str_replace('.', '', $request->jumlah_uang)
+            ]);
         }
 
         $validated = $request->validate([
