@@ -25,7 +25,7 @@
                         </p>
                     </div>
                     <div class="col-lg-4 text-end d-none d-lg-block">
-                        <i class="bi bi-person-badge display-1 text-white opacity-25"></i>
+                        <img src="{{ asset('images/logo.webp') }}" alt="Logo" class="img-fluid drop-shadow opacity-75" style="max-height: 120px;">
                     </div>
                 </div>
             </div>

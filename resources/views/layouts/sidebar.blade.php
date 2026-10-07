@@ -8,7 +8,7 @@
     <!-- Brand Header -->
     <a href="{{ route('dashboard') }}" class="d-flex align-items-center mb-3 mb-md-0 me-md-auto text-white text-decoration-none px-2 py-1">
         <div class="brand-icon me-2">
-            <i class="bi bi-file-earmark-text"></i>
+            <img src="{{ asset('images/logo.webp') }}" alt="Logo" width="30">
         </div>
         <div>
             <span class="fs-6 fw-bold text-white d-block tracking-wide">SPJ DISPERSIP</span>
