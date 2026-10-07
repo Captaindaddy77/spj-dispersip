@@ -100,11 +100,8 @@
                                     <i class="bi bi-eye"></i>
                                 </a>
 
-                                <!-- Tombol Kirim, Edit & Hapus (MUNCUL JIKA STATUS MASIH DRAFT ATAU REVISI) -->
+                                <!-- Tombol Edit & Hapus (MUNCUL JIKA STATUS MASIH DRAFT ATAU REVISI) -->
                                 @if (in_array($spj->status, ['DRAFT', 'REVISI_VERIFIKATOR', 'REVISI_BENDAHARA']))
-                                    <button type="button" class="btn btn-outline-success" title="Kirim ke Verifikator" data-bs-toggle="modal" data-bs-target="#kirimModal{{ $spj->id }}">
-                                        <i class="bi bi-send"></i>
-                                    </button>
                                     <a href="{{ route('bidang.spj.edit', $spj->id) }}" class="btn btn-outline-warning" title="Edit Pengajuan">
                                         <i class="bi bi-pencil"></i>
                                     </a>
@@ -142,33 +139,7 @@
                                     </div>
                             @endif
                             
-                            <!-- Modal Konfirmasi Kirim -->
-                            @if (in_array($spj->status, ['DRAFT', 'REVISI_VERIFIKATOR', 'REVISI_BENDAHARA']))
-                                <div class="modal fade text-start" id="kirimModal{{ $spj->id }}" tabindex="-1" aria-hidden="true">
-                                    <div class="modal-dialog modal-dialog-centered">
-                                        <div class="modal-content">
-                                            <div class="modal-header border-0 pb-0">
-                                                <h6 class="modal-title fw-bold text-primary">
-                                                    <i class="bi bi-send-fill me-1"></i> Konfirmasi Kirim
-                                                </h6>
-                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                            </div>
-                                            <div class="modal-body small">
-                                                <p class="mb-0">Apakah Anda yakin ingin mengirim pengajuan ini ke Verifikator?</p>
-                                            </div>
-                                            <div class="modal-footer border-0 pt-0">
-                                                <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Batal</button>
-                                                <form action="{{ route('bidang.spj.kirim', $spj->id) }}" method="POST" class="d-inline">
-                                                    @csrf
-                                                    <button type="submit" class="btn btn-sm btn-primary">
-                                                        <i class="bi bi-send me-1"></i> Ya, Kirim
-                                                    </button>
-                                                </form>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            @endif
+                            
                         </td>
                     </tr>
                 @empty
