@@ -9,7 +9,7 @@
         <div class="card border-0 bg-white shadow-sm rounded-4 overflow-hidden">
             <div class="card-body p-4 p-md-5">
                 <div class="row align-items-center">
-                    <div class="col-lg-8">
+                    <div class="col-lg-12">
                         <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-semibold mb-3">
                             <i class="bi bi-shield-check me-1"></i> Sesi Aktif
                         </span>
@@ -24,9 +24,6 @@
                             Sistem Informasi Laporan Surat Pertanggungjawaban (SPJ)<br>
                             Dinas Perpustakaan dan Kearsipan Kota Banjarmasin.
                         </p>
-                    </div>
-                    <div class="col-lg-4 text-center text-lg-end mt-4 mt-lg-0">
-                        <img src="{{ asset('images/logo.png') }}" alt="Logo Banjarmasin" class="img-fluid drop-shadow" style="max-height: 220px;">
                     </div>
                 </div>
             </div>

@@ -8,7 +8,7 @@
     <!-- Brand Header -->
     <a href="{{ route('dashboard') }}" class="d-flex align-items-center mb-3 mb-md-0 me-md-auto text-dark text-decoration-none px-2 py-1">
         <div class="me-2 d-flex align-items-center justify-content-center">
-            <img src="{{ asset('images/logo.png') }}" alt="Logo" width="48">
+            <img src="{{ asset('images/logo.png') }}" alt="Logo" width="60">
         </div>
         <div>
             <span class="fs-6 fw-bold text-dark d-block tracking-wide">SPJ DISPERSIP</span>
@@ -17,15 +17,6 @@
     </a>
 
     <hr class="border-secondary opacity-25 my-3">
-
-    <!-- Role Indicator Badge -->
-    <div class="px-2 py-2 mb-3 rounded-3 bg-light border">
-        <div class="text-muted small" style="font-size: 0.72rem;">PERAN AKTIF</div>
-        <div class="fw-bold text-primary small d-flex align-items-center gap-1 mt-0">
-            <i class="bi bi-person-badge"></i>
-            <span>{{ $role }}</span>
-        </div>
-    </div>
 
     <!-- Nav List Based on Role -->
     <ul class="nav nav-pills flex-column mb-auto gap-1">
