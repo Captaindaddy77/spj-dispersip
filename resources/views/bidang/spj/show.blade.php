@@ -195,12 +195,13 @@
                             @if($spj->catatan_bendahara)
                                 <div class="alert alert-danger p-2 mb-0 small">
                                     <strong class="d-block text-dark">Dari Bendahara:</strong>
-                                    {{ $spj->catatan_bendahara }}
-                                </div>
                             @endif
                         @endif
                     </div>
                 </div>
+
+                <!-- Timeline Riwayat Pengajuan -->
+                @include('components.spj-timeline', ['spj' => $spj])
             </div>
         </div>
     </div>

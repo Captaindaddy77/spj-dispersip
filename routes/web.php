@@ -32,9 +32,12 @@ Route::middleware('auth')->group(function () {
 
     // ================= RUTE ADMINISTRATOR =================
     Route::middleware('role:Administrator')->prefix('admin')->name('admin.')->group(function () {
-        Route::get('/users', [AdminSpjController::class, 'users'])->name('users');
+        Route::resource('users', App\Http\Controllers\Admin\UserController::class);
+        Route::post('users/{user}/reset-password', [App\Http\Controllers\Admin\UserController::class, 'resetPassword'])->name('users.reset-password');
+        
         Route::get('/spj', [AdminSpjController::class, 'index'])->name('spj.index');
         Route::get('/spj/history', [AdminSpjController::class, 'history'])->name('spj.history');
+        Route::get('/spj/{id}', [AdminSpjController::class, 'show'])->name('spj.show');
     });
 
     // ================= RUTE USER BIDANG =================

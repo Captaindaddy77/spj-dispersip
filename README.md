@@ -1,73 +1,131 @@
-# Aplikasi Laporan SPJ Dispersip Banjarmasin
+# Sistem Informasi Laporan SPJ
+**Dinas Perpustakaan dan Kearsipan Kota Banjarmasin**
 
-Aplikasi web sederhana untuk mengelola pengajuan berkas **Surat Pertanggungjawaban (SPJ)** di lingkungan **Dinas Perpustakaan dan Kearsipan Kota Banjarmasin**.
+## 📖 Deskripsi Aplikasi
+Sistem Informasi Laporan Surat Pertanggungjawaban (SPJ) adalah aplikasi berbasis web yang dirancang khusus untuk mendigitalisasi proses pengajuan, verifikasi, dan finalisasi laporan pengeluaran keuangan (SPJ) di lingkungan Dinas Perpustakaan dan Kearsipan Kota Banjarmasin.
 
-Project ini dibuat dengan **Laravel**, **MySQL**, dan **Bootstrap** untuk portofolio magang mahasiswa UNISKA.
+## 🎯 Tujuan Aplikasi
+Aplikasi ini bertujuan untuk:
+1. Mempercepat dan menertibkan alur birokrasi pengajuan dana SPJ.
+2. Meminimalisir kesalahan administrasi melalui sistem validasi dan *tracking* riwayat secara terpusat.
+3. Menghindari hilangnya dokumen fisik (bukti pembayaran/nota) berkat fitur unggah dan penyimpanan digital.
+4. Memberikan transparansi status pengajuan (Real-time tracking) dari Bidang ke Verifikator hingga Bendahara.
 
----
+## 💻 Teknologi yang Digunakan
+- **Framework:** Laravel 11 (PHP 8.2+)
+- **Database:** MySQL 8
+- **Frontend/UI:** Bootstrap 5, Bootstrap Icons, Blade Templating
+- **Security:** Laravel Authentication, CSRF Protection, Password Hashing
 
-## 👥 Pengguna Aplikasi (Role)
+## ⚙️ Requirement
+- PHP >= 8.2
+- Composer
+- MySQL Server
+- Web Server (Apache/Nginx) atau menggunakan `php artisan serve` (untuk environment development lokal)
 
-Aplikasi ini memiliki 7 peran pengguna dengan tugas masing-masing:
+## 🚀 Cara Instalasi
+Ikuti langkah-langkah berikut untuk menjalankan aplikasi di komputer lokal (Development Environment):
 
-1. **Administrator**  
-   Mengelola akun pengguna dan pengaturan sistem. Tidak ada pendaftaran umum, semua akun dibuat oleh Admin.
-2. **Verifikator**  
-   Memeriksa kelengkapan berkas dan bukti SPJ yang diajukan oleh bidang.
-3. **Bendahara**  
-   Memeriksa nominal anggaran dan memproses pencairan dana hingga selesai.
-4. **User Bidang (Pengaju SPJ)**:
-   - **Sekretariat**
-   - **BINWAS** *(Pembinaan dan Pengawasan)*
-   - **Pengelolaan Kearsipan**
-   - **PPKM** *(Pengembangan dan Pembudayaan Kearsipan)*  
-   *Tugas*: Menginput nomor SPJ dinas secara manual, mengisi kegiatan, jumlah dana, dan mengunggah bukti pembayaran.
-
----
-
-## 📌 Fitur yang Sudah Selesai Dibuat
-
-1. **Setup Awal & Tampilan**
-   - Menggunakan Laravel 10 dan Bootstrap 5 yang rapi dan responsif di HP maupun laptop.
-   - Database MySQL `spj_dispersip` sudah terhubung.
-2. **Sistem Login & Hak Akses**
-   - Login menggunakan email dan password.
-   - Halaman otomatis dibatasi sesuai role masing-masing pengguna.
-   - Dashboard menampilkan sapaan nama dan role pengguna yang sedang login.
-3. **Database Pengajuan SPJ**
-   - **Nomor SPJ diinput manual** sesuai nomor resmi dari dinas (bukan nomor otomatis).
-   - Sistem mencegah nomor SPJ kembar (harus unik).
-   - Nominal uang disimpan rapi dalam format angka numerik untuk memudahkan hitungan anggaran.
-   - Status alur SPJ: `DRAFT` ➔ `DIKIRIM KE VERIFIKATOR` ➔ `REVISI` ➔ `DIKIRIM KE BENDAHARA` ➔ `SELESAI`.
-
----
-
-## 🔑 Akun untuk Uji Coba
-
-Semua akun menggunakan password yang sama: **`password`**
-
-| Role | Email | Password |
-| :--- | :--- | :--- |
-| **Administrator** | `admin@dispersip.test` | `password` |
-| **Verifikator** | `verifikator@dispersip.test` | `password` |
-| **Bendahara** | `bendahara@dispersip.test` | `password` |
-| **Sekretariat** | `sekretariat@dispersip.test` | `password` |
-| **BINWAS** | `binwas@dispersip.test` | `password` |
-| **Pengelolaan Kearsipan** | `pengelolaan@dispersip.test` | `password` |
-| **PPKM** | `ppkm@dispersip.test` | `password` |
-
----
-
-## 💻 Cara Menjalankan Aplikasi di Komputer
-
-1. Pastikan **Laragon** sudah menyala (Apache & MySQL aktif).
-2. Buka folder project:
+1. **Clone repository ini**
    ```bash
-   cd D:\uniska\laragon\www\spj-dispersip
+   git clone <url-repository>
+   cd spj-dispersip
    ```
-3. Jalankan perintah:
+
+2. **Install dependensi PHP**
+   ```bash
+   composer install
+   ```
+
+3. **Salin file konfigurasi environment**
+   ```bash
+   copy .env.example .env
+   ```
+   *(Catatan untuk pengguna Mac/Linux: gunakan `cp .env.example .env`)*
+
+4. **Generate Application Key**
+   ```bash
+   php artisan key:generate
+   ```
+
+5. **Konfigurasi Database**
+   Buka file `.env`, lalu atur koneksi database Anda (contoh):
+   ```env
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=spj_dispersip_db
+   DB_USERNAME=root
+   DB_PASSWORD=
+   ```
+   *Pastikan Anda sudah membuat database kosong bernama `spj_dispersip_db` di MySQL Anda.*
+
+6. **Jalankan Migrasi & Seeder**
+   Perintah ini akan membuat struktur tabel beserta akun-akun default (Role & User testing).
+   ```bash
+   php artisan migrate --seed
+   ```
+
+7. **Tautkan Folder Storage**
+   Agar gambar/bukti pembayaran yang diunggah dapat diakses publik:
+   ```bash
+   php artisan storage:link
+   ```
+
+8. **Jalankan Aplikasi**
    ```bash
    php artisan serve
    ```
-4. Buka browser di alamat:
-   👉 **`http://127.0.0.1:8000`** atau **`http://spj-dispersip.test`**
+   Aplikasi dapat diakses melalui browser pada alamat: `http://localhost:8000`
+
+---
+
+## 👥 Penjelasan Role (Hak Akses)
+Aplikasi ini menggunakan 7 jenis peran (role) dengan hak akses yang terisolasi dan spesifik:
+
+1. **Administrator** 
+   Monitoring seluruh pergerakan pengajuan SPJ, namun bersifat hanya-baca (ReadOnly). Dapat melakukan CRUD (Create, Read, Update, Delete) pada data akun user.
+2. **Verifikator** 
+   Bertugas menerima pengajuan SPJ dari setiap bidang. Dapat memeriksa dokumen, menyetujui, atau mengembalikan (revisi) ke bidang terkait jika ada dokumen/bukti yang tidak valid.
+3. **Bendahara** 
+   Menerima SPJ yang telah diverifikasi (disetujui Verifikator). Bertugas memeriksa untuk tahapan pencairan (finalisasi). Bendahara bisa menyelesaikan pengajuan atau mengembalikannya jika masih ada masalah.
+4. **Sekretariat** (User Bidang)
+5. **BINWAS** (User Bidang)
+6. **Pengelolaan Kearsipan** (User Bidang)
+7. **PPKM** (User Bidang)
+
+> **Catatan:** Role *Sekretariat, BINWAS, Pengelolaan Kearsipan,* dan *PPKM* berstatus sebagai **User Bidang**. Masing-masing hanya dapat membuat dan melihat pengajuan milik bidangnya sendiri (data terisolasi satu sama lain).
+
+---
+
+## 🔄 Workflow / Alur Pengajuan SPJ
+Alur kerja utama dalam sistem ini adalah:
+
+**1. USER BIDANG (Membuat DRAFT) ➔ 2. VERIFIKATOR (Pemeriksaan Administrasi) ➔ 3. BENDAHARA (Pencairan / Finalisasi)**
+
+* **DRAFT:** User Bidang membuat pengajuan awal (bisa diedit dan dihapus).
+* **DIKIRIM_KE_VERIFIKATOR:** User Bidang menekan tombol kirim (setelah mengunggah bukti). Data masuk antrean Verifikator. (User tidak dapat lagi mengedit).
+* **DIKIRIM_KE_BENDAHARA:** Jika Verifikator menekan tombol `SETUJUI`, berkas bergeser ke antrean Bendahara.
+* **SELESAI:** Jika Bendahara menekan tombol `SELESAIKAN`, pengajuan dinyatakan valid dan dana dicairkan.
+
+### ⚠️ Penjelasan Revisi (Pengembalian)
+Kapanpun terjadi kesalahan dokumen:
+- **REVISI_VERIFIKATOR:** Verifikator menekan tombol `KEMBALIKAN UNTUK REVISI` dengan menyertakan *Catatan Verifikator*. User Bidang dapat mengedit kembali datanya. Setelah diperbaiki, User Bidang harus mengirim ulang ke Verifikator.
+- **REVISI_BENDAHARA:** Bendahara menekan tombol `KEMBALIKAN UNTUK REVISI` dengan menyertakan *Catatan Bendahara*. User Bidang dapat mengedit datanya kembali. Setelah diperbaiki, statusnya otomatis akan menjadi `DIKIRIM_KE_VERIFIKATOR` terlebih dahulu agar diperiksa secara hierarki (tidak melangkahi Verifikator).
+
+---
+
+## 🔐 Akun Testing (Seeder Default)
+Gunakan kredensial berikut untuk melakukan testing awal setelah menjalankan `migrate --seed`:
+
+| Role | Email | Password |
+|---|---|---|
+| **Administrator** | `admin@dispersip.com` | `password` |
+| **Verifikator** | `verifikator@dispersip.com` | `password` |
+| **Bendahara** | `bendahara@dispersip.com` | `password` |
+| **Sekretariat** | `sekretariat@dispersip.com` | `password` |
+| **BINWAS** | `binwas@dispersip.com` | `password` |
+| **Pengelolaan Kearsipan** | `kearsipan@dispersip.com` | `password` |
+| **PPKM** | `ppkm@dispersip.com` | `password` |
+
+*(Setiap password telah di-hash di dalam database untuk keamanan)*

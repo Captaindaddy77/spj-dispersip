@@ -18,11 +18,20 @@ class BendaharaSpjController extends Controller
         $query = PengajuanSpj::with('user')
             ->where('status', PengajuanSpj::STATUS_DIKIRIM_KE_BENDAHARA);
 
+        if ($request->filled('tanggal')) {
+            $query->whereDate('tanggal_pengajuan', $request->tanggal);
+        }
+
+        if ($request->filled('bidang')) {
+            $query->whereHas('user', fn($q) => $q->where('role', $request->bidang));
+        }
+
         if ($request->filled('q')) {
             $keyword = $request->q;
             $query->where(function ($q) use ($keyword) {
                 $q->where('nomor_spj', 'like', "%{$keyword}%")
                   ->orWhere('sub_kegiatan', 'like', "%{$keyword}%")
+                  ->orWhere('uraian', 'like', "%{$keyword}%")
                   ->orWhereHas('user', fn($u) => $u->where('name', 'like', "%{$keyword}%"));
             });
         }
@@ -60,13 +69,17 @@ class BendaharaSpjController extends Controller
             abort(403, 'Berkas SPJ ini tidak dapat difinalisasi karena statusnya bukan DIKIRIM_KE_BENDAHARA.');
         }
 
+        $statusSebelumnya = $spj->status;
+
         $spj->update([
             'status' => PengajuanSpj::STATUS_SELESAI,
             'tanggal_finalisasi' => now(),
         ]);
 
+        $spj->recordRiwayat('Pengajuan selesai', $statusSebelumnya);
+
         return redirect()->route('bendahara.spj.index')
-            ->with('success', "SPJ [{$spj->nomor_spj}] telah berhasil difinalisasi dan berstatus SELESAI.");
+            ->with('success', "Pengajuan SPJ telah selesai.");
     }
 
     /**
@@ -87,14 +100,18 @@ class BendaharaSpjController extends Controller
             'catatan_bendahara.min' => 'Catatan revisi minimal 10 karakter.',
         ]);
 
+        $statusSebelumnya = $spj->status;
+
         $spj->update([
             'status' => PengajuanSpj::STATUS_REVISI_BENDAHARA,
             'catatan_bendahara' => $request->catatan_bendahara,
             'tanggal_finalisasi' => now(),
         ]);
 
+        $spj->recordRiwayat('Bendahara mengembalikan', $statusSebelumnya, $request->catatan_bendahara);
+
         return redirect()->route('bendahara.spj.index')
-            ->with('success', "Catatan revisi bendahara untuk SPJ [{$spj->nomor_spj}] berhasil dikirimkan.");
+            ->with('success', "Pengajuan dikembalikan untuk revisi.");
     }
 
     /**

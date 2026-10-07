@@ -19,11 +19,20 @@ class VerifikatorSpjController extends Controller
         $query = PengajuanSpj::with('user')
             ->where('status', PengajuanSpj::STATUS_DIKIRIM_KE_VERIFIKATOR);
 
+        if ($request->filled('tanggal')) {
+            $query->whereDate('tanggal_pengajuan', $request->tanggal);
+        }
+
+        if ($request->filled('bidang')) {
+            $query->whereHas('user', fn($q) => $q->where('role', $request->bidang));
+        }
+
         if ($request->filled('q')) {
             $keyword = $request->q;
             $query->where(function ($q) use ($keyword) {
                 $q->where('nomor_spj', 'like', "%{$keyword}%")
                   ->orWhere('sub_kegiatan', 'like', "%{$keyword}%")
+                  ->orWhere('uraian', 'like', "%{$keyword}%")
                   ->orWhereHas('user', fn($u) => $u->where('name', 'like', "%{$keyword}%"));
             });
         }
@@ -62,13 +71,17 @@ class VerifikatorSpjController extends Controller
             abort(403, 'Berkas ini tidak dapat disetujui karena statusnya bukan DIKIRIM_KE_VERIFIKATOR.');
         }
 
+        $statusSebelumnya = $spj->status;
+
         $spj->update([
             'status' => PengajuanSpj::STATUS_DIKIRIM_KE_BENDAHARA,
             'tanggal_verifikasi' => now(),
         ]);
 
+        $spj->recordRiwayat('Pengajuan disetujui', $statusSebelumnya);
+
         return redirect()->route('verifikator.spj.index')
-            ->with('success', "SPJ [{$spj->nomor_spj}] telah disetujui dan diteruskan ke Bendahara.");
+            ->with('success', "Pengajuan berhasil diteruskan ke Bendahara.");
     }
 
     /**
@@ -89,14 +102,18 @@ class VerifikatorSpjController extends Controller
             'catatan_verifikator.min' => 'Catatan revisi minimal 10 karakter.',
         ]);
 
+        $statusSebelumnya = $spj->status;
+
         $spj->update([
             'status' => PengajuanSpj::STATUS_REVISI_VERIFIKATOR,
             'catatan_verifikator' => $request->catatan_verifikator,
             'tanggal_verifikasi' => now(),
         ]);
 
+        $spj->recordRiwayat('Verifikator mengembalikan', $statusSebelumnya, $request->catatan_verifikator);
+
         return redirect()->route('verifikator.spj.index')
-            ->with('success', "Catatan revisi untuk SPJ [{$spj->nomor_spj}] berhasil dikirimkan ke User Bidang.");
+            ->with('success', "Pengajuan dikembalikan untuk revisi.");
     }
 
     /**

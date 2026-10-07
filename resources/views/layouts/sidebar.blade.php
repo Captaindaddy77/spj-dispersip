@@ -37,7 +37,7 @@
                 </a>
             </li>
             <li class="nav-item">
-                <a href="{{ route('admin.users') }}" class="nav-link {{ request()->routeIs('admin.users*') ? 'active' : 'text-white' }}">
+                <a href="{{ route('admin.users.index') }}" class="nav-link {{ request()->routeIs('admin.users*') ? 'active' : 'text-white' }}">
                     <i class="bi bi-people-fill me-2"></i> Data User
                 </a>
             </li>

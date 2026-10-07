@@ -23,17 +23,23 @@ class PengajuanSpjController extends Controller
         // Query pengajuan milik user sendiri
         $query = PengajuanSpj::where('user_id', $userId);
 
-        // Filter status jika dipilih
+        // Filter status
         if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
 
-        // Filter pencarian nomor SPJ atau sub kegiatan
+        // Filter tanggal
+        if ($request->filled('tanggal')) {
+            $query->whereDate('tanggal_pengajuan', $request->tanggal);
+        }
+
+        // Filter pencarian nomor SPJ, sub kegiatan, uraian
         if ($request->filled('q')) {
             $keyword = $request->q;
             $query->where(function ($q) use ($keyword) {
                 $q->where('nomor_spj', 'like', "%{$keyword}%")
-                  ->orWhere('sub_kegiatan', 'like', "%{$keyword}%");
+                  ->orWhere('sub_kegiatan', 'like', "%{$keyword}%")
+                  ->orWhere('uraian', 'like', "%{$keyword}%");
             });
         }
 
@@ -127,8 +133,10 @@ class PengajuanSpjController extends Controller
             'status' => PengajuanSpj::STATUS_DRAFT,
         ]);
 
+        $spj->recordRiwayat('Membuat pengajuan');
+
         return redirect()->route('bidang.spj.index')
-            ->with('success', "Pengajuan SPJ [{$spj->nomor_spj}] berhasil disimpan sebagai DRAFT.");
+            ->with('success', "Pengajuan berhasil dibuat.");
     }
 
     /**
@@ -249,7 +257,7 @@ class PengajuanSpjController extends Controller
         $spj->update($updateData);
 
         return redirect()->route('bidang.spj.show', $spj->id)
-            ->with('success', "Pengajuan SPJ [{$spj->nomor_spj}] berhasil diperbarui.");
+            ->with('success', "Pengajuan berhasil diperbarui.");
     }
 
     /**
@@ -311,12 +319,17 @@ class PengajuanSpjController extends Controller
             return back()->with('error', 'Gagal mengirim pengajuan. Bukti pembayaran wajib diunggah sebelum dapat dikirim ke Verifikator.');
         }
 
+        $statusSebelumnya = $spj->status;
+
         $spj->update([
             'status' => PengajuanSpj::STATUS_DIKIRIM_KE_VERIFIKATOR,
             'tanggal_dikirim' => now(),
         ]);
 
+        $aksi = $statusSebelumnya === PengajuanSpj::STATUS_DRAFT ? 'Mengirim ke Verifikator' : 'Mengirim ulang ke Verifikator';
+        $spj->recordRiwayat($aksi, $statusSebelumnya);
+
         return redirect()->route('bidang.spj.index')
-            ->with('success', "Pengajuan SPJ [{$spj->nomor_spj}] berhasil dikirim ke Verifikator.");
+            ->with('success', "Pengajuan berhasil dikirim ke Verifikator.");
     }
 }

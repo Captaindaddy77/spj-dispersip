@@ -17,19 +17,22 @@
 </div>
 
 <!-- Filter dan Pencarian -->
-<div class="card border-0 shadow-sm mb-4">
+<div class="card border-0 shadow-sm rounded-4 mb-4">
     <div class="card-body p-3">
-        <form action="{{ route('bidang.spj.index') }}" method="GET" class="row g-2 align-items-center">
-            <div class="col-12 col-md-5">
-                <div class="input-group">
+        <form action="{{ route('bidang.spj.index') }}" method="GET" class="row g-3 align-items-center">
+            <div class="col-12 col-md-4">
+                <div class="input-group input-group-sm">
                     <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-search"></i></span>
-                    <input type="text" name="q" value="{{ request('q') }}" class="form-control border-start-0 ps-0" placeholder="Cari nomor SPJ atau sub kegiatan...">
+                    <input type="text" name="q" value="{{ request('q') }}" class="form-control border-start-0 ps-0" placeholder="Cari Nomor SPJ, Sub Kegiatan, Uraian...">
                 </div>
             </div>
-            <div class="col-12 col-md-4">
-                <select name="status" class="form-select">
+            <div class="col-12 col-md-3">
+                <input type="date" name="tanggal" value="{{ request('tanggal') }}" class="form-control form-control-sm" title="Tanggal Pengajuan">
+            </div>
+            <div class="col-12 col-md-3">
+                <select name="status" class="form-select form-select-sm">
                     <option value="">-- Semua Status --</option>
-                    <option value="DRAFT" {{ request('status') === 'DRAFT' ? 'selected' : '' }}>DRAFT (Belum Dikirim)</option>
+                    <option value="DRAFT" {{ request('status') === 'DRAFT' ? 'selected' : '' }}>DRAFT</option>
                     <option value="DIKIRIM_KE_VERIFIKATOR" {{ request('status') === 'DIKIRIM_KE_VERIFIKATOR' ? 'selected' : '' }}>DIKIRIM KE VERIFIKATOR</option>
                     <option value="REVISI_VERIFIKATOR" {{ request('status') === 'REVISI_VERIFIKATOR' ? 'selected' : '' }}>REVISI VERIFIKATOR</option>
                     <option value="DIKIRIM_KE_BENDAHARA" {{ request('status') === 'DIKIRIM_KE_BENDAHARA' ? 'selected' : '' }}>DIKIRIM KE BENDAHARA</option>
@@ -37,10 +40,10 @@
                     <option value="SELESAI" {{ request('status') === 'SELESAI' ? 'selected' : '' }}>SELESAI</option>
                 </select>
             </div>
-            <div class="col-12 col-md-3 d-flex gap-2">
-                <button type="submit" class="btn btn-secondary flex-grow-1">Filter</button>
-                @if(request()->hasAny(['q', 'status']))
-                    <a href="{{ route('bidang.spj.index') }}" class="btn btn-outline-secondary" title="Reset filter">
+            <div class="col-12 col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-secondary btn-sm flex-grow-1">Filter</button>
+                @if(request()->hasAny(['q', 'status', 'tanggal']))
+                    <a href="{{ route('bidang.spj.index') }}" class="btn btn-outline-secondary btn-sm" title="Reset filter">
                         <i class="bi bi-arrow-counterclockwise"></i>
                     </a>
                 @endif
@@ -50,7 +53,7 @@
 </div>
 
 <!-- Tabel Pengajuan SPJ -->
-<div class="card border-0 shadow-sm">
+<div class="card border-0 shadow-sm rounded-4">
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
             <thead class="table-light">
@@ -58,9 +61,9 @@
                     <th class="ps-3" style="width: 50px;">No</th>
                     <th>Nomor SPJ</th>
                     <th>Tanggal</th>
+                    <th>Bidang</th>
                     <th>Sub Kegiatan</th>
-                    <th>Jumlah Uang</th>
-                    <th>Bukti</th>
+                    <th>Jumlah</th>
                     <th>Status</th>
                     <th class="text-center pe-3" style="width: 170px;">Aksi</th>
                 </tr>
@@ -76,38 +79,19 @@
                         </td>
                         <td class="small">{{ \Carbon\Carbon::parse($spj->tanggal_pengajuan)->translatedFormat('d M Y') }}</td>
                         <td>
+                            <div class="fw-semibold text-dark">{{ $spj->user->name ?? '-' }}</div>
+                            <span class="badge bg-light text-dark border" style="font-size: 0.7rem;">{{ $spj->user->role ?? '-' }}</span>
+                        </td>
+                        <td>
                             <div class="fw-semibold text-dark text-truncate" style="max-width: 230px;" title="{{ $spj->sub_kegiatan }}">
                                 {{ $spj->sub_kegiatan }}
                             </div>
                         </td>
                         <td class="fw-bold text-dark text-nowrap">
-                            Rp {{ number_format($spj->jumlah_uang, 0, ',', '.') }}
+                            Rp{{ number_format($spj->jumlah_uang, 0, ',', '.') }}
                         </td>
                         <td>
-                            @if ($spj->bukti_pembayaran)
-                                <span class="badge bg-success-subtle text-success border border-success-subtle" title="Ada file bukti">
-                                    <i class="bi bi-image"></i> Ada
-                                </span>
-                            @else
-                                <span class="badge bg-light text-muted border" title="Belum upload bukti">
-                                    <i class="bi bi-dash"></i>
-                                </span>
-                            @endif
-                        </td>
-                        <td>
-                            @if ($spj->status === 'DRAFT')
-                                <span class="badge bg-secondary">DRAFT</span>
-                            @elseif ($spj->status === 'DIKIRIM_KE_VERIFIKATOR')
-                                <span class="badge bg-primary">DIKIRIM KE VERIFIKATOR</span>
-                            @elseif ($spj->status === 'REVISI_VERIFIKATOR')
-                                <span class="badge bg-danger">REVISI VERIFIKATOR</span>
-                            @elseif ($spj->status === 'DIKIRIM_KE_BENDAHARA')
-                                <span class="badge bg-warning text-dark">DIKIRIM KE BENDAHARA</span>
-                            @elseif ($spj->status === 'REVISI_BENDAHARA')
-                                <span class="badge bg-danger">REVISI BENDAHARA</span>
-                            @elseif ($spj->status === 'SELESAI')
-                                <span class="badge bg-success">SELESAI</span>
-                            @endif
+                            @include('components.spj-status', ['status' => $spj->status])
                         </td>
                         <td class="text-center pe-3">
                             <div class="btn-group btn-group-sm" role="group">

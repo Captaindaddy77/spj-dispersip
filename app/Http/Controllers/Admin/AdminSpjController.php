@@ -11,32 +11,50 @@ use Illuminate\View\View;
 class AdminSpjController extends Controller
 {
     /**
-     * Tampilkan data user & role
-     */
-    public function users(): View
-    {
-        $users = User::latest()->get();
-        return view('admin.users', compact('users'));
-    }
-
-    /**
      * Tampilkan seluruh data pengajuan SPJ di sistem
      */
     public function index(Request $request): View
     {
         $query = PengajuanSpj::with('user');
 
+        if ($request->filled('tanggal')) {
+            $query->whereDate('tanggal_pengajuan', $request->tanggal);
+        }
+
+        if ($request->filled('bidang')) {
+            $query->whereHas('user', fn($q) => $q->where('role', $request->bidang));
+        }
+
         if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
 
-        $pengajuanList = $query->latest('tanggal_pengajuan')->paginate(10)->withQueryString();
+        if ($request->filled('q')) {
+            $keyword = $request->q;
+            $query->where(function ($q) use ($keyword) {
+                $q->where('nomor_spj', 'like', "%{$keyword}%")
+                  ->orWhere('sub_kegiatan', 'like', "%{$keyword}%")
+                  ->orWhere('uraian', 'like', "%{$keyword}%");
+            });
+        }
+
+        $pengajuanList = $query->latest('id')->paginate(10)->withQueryString();
 
         return view('admin.spj.index', compact('pengajuanList'));
     }
 
     /**
-     * Tampilkan riwayat pengajuan SPJ
+     * Tampilkan detail pengajuan SPJ (Read-Only)
+     */
+    public function show(int $id): View
+    {
+        $spj = PengajuanSpj::with(['user', 'riwayatPengajuan.user'])->findOrFail($id);
+        
+        return view('admin.spj.show', compact('spj'));
+    }
+
+    /**
+     * Tampilkan riwayat pengajuan SPJ (opsional)
      */
     public function history(): View
     {

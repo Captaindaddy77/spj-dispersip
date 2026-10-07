@@ -1,12 +1,55 @@
 @extends('layouts.app')
 
-@section('title', 'Data Pengajuan SPJ')
+@section('title', 'Data Pengajuan SPJ - Admin')
 
 @section('content')
 <div class="row mb-4 align-items-center">
-    <div class="col-md-6">
-        <h4 class="fw-bold mb-1"><i class="bi bi-folder2-open text-primary me-2"></i>Data Seluruh Pengajuan SPJ</h4>
-        <p class="text-muted small mb-0">Daftar semua berkas pengajuan SPJ dari seluruh bidang di lingkungan Dispersip.</p>
+    <div class="col-md-8">
+        <h4 class="fw-bold mb-1"><i class="bi bi-folder-fill text-primary me-2"></i>Data Pengajuan SPJ</h4>
+        <p class="text-muted small mb-0">Pemantauan seluruh pengajuan dari semua bidang. Akses hanya-baca (ReadOnly).</p>
+    </div>
+</div>
+
+<!-- Filter dan Pencarian -->
+<div class="card border-0 shadow-sm rounded-4 mb-4">
+    <div class="card-body p-3">
+        <form action="{{ route('admin.spj.index') }}" method="GET" class="row g-3 align-items-center">
+            <div class="col-12 col-md-4">
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-search"></i></span>
+                    <input type="text" name="q" value="{{ request('q') }}" class="form-control border-start-0 ps-0" placeholder="Cari Nomor SPJ, Sub Kegiatan, Uraian...">
+                </div>
+            </div>
+            <div class="col-12 col-md-3">
+                <input type="date" name="tanggal" value="{{ request('tanggal') }}" class="form-control form-control-sm" title="Tanggal Pengajuan">
+            </div>
+            <div class="col-12 col-md-3">
+                <select name="bidang" class="form-select form-select-sm mb-2">
+                    <option value="">-- Semua Bidang --</option>
+                    <option value="Sekretariat" {{ request('bidang') === 'Sekretariat' ? 'selected' : '' }}>Sekretariat</option>
+                    <option value="BINWAS" {{ request('bidang') === 'BINWAS' ? 'selected' : '' }}>BINWAS</option>
+                    <option value="Pengelolaan Kearsipan" {{ request('bidang') === 'Pengelolaan Kearsipan' ? 'selected' : '' }}>Pengelolaan Kearsipan</option>
+                    <option value="PPKM" {{ request('bidang') === 'PPKM' ? 'selected' : '' }}>PPKM</option>
+                </select>
+                <select name="status" class="form-select form-select-sm">
+                    <option value="">-- Semua Status --</option>
+                    <option value="DRAFT" {{ request('status') === 'DRAFT' ? 'selected' : '' }}>DRAFT</option>
+                    <option value="DIKIRIM_KE_VERIFIKATOR" {{ request('status') === 'DIKIRIM_KE_VERIFIKATOR' ? 'selected' : '' }}>DIKIRIM KE VERIFIKATOR</option>
+                    <option value="REVISI_VERIFIKATOR" {{ request('status') === 'REVISI_VERIFIKATOR' ? 'selected' : '' }}>REVISI VERIFIKATOR</option>
+                    <option value="DIKIRIM_KE_BENDAHARA" {{ request('status') === 'DIKIRIM_KE_BENDAHARA' ? 'selected' : '' }}>DIKIRIM KE BENDAHARA</option>
+                    <option value="REVISI_BENDAHARA" {{ request('status') === 'REVISI_BENDAHARA' ? 'selected' : '' }}>REVISI BENDAHARA</option>
+                    <option value="SELESAI" {{ request('status') === 'SELESAI' ? 'selected' : '' }}>SELESAI</option>
+                </select>
+            </div>
+            <div class="col-12 col-md-2 d-flex flex-column gap-2">
+                <button type="submit" class="btn btn-secondary btn-sm flex-grow-1">Filter</button>
+                @if(request()->hasAny(['q', 'bidang', 'tanggal', 'status']))
+                    <a href="{{ route('admin.spj.index') }}" class="btn btn-outline-secondary btn-sm" title="Reset filter">
+                        <i class="bi bi-arrow-counterclockwise"></i> Reset
+                    </a>
+                @endif
+            </div>
+        </form>
     </div>
 </div>
 
@@ -17,11 +60,12 @@
                 <tr class="small text-secondary">
                     <th class="ps-3" style="width: 50px;">No</th>
                     <th>Nomor SPJ</th>
-                    <th>Bidang Pengaju</th>
                     <th>Tanggal</th>
+                    <th>Bidang</th>
                     <th>Sub Kegiatan</th>
-                    <th>Jumlah Uang</th>
+                    <th>Jumlah</th>
                     <th>Status</th>
+                    <th class="text-center pe-3">Aksi</th>
                 </tr>
             </thead>
             <tbody>
@@ -29,35 +73,25 @@
                     <tr>
                         <td class="ps-3 small text-muted">{{ $pengajuanList->firstItem() + $index }}</td>
                         <td class="fw-bold text-primary">{{ $spj->nomor_spj }}</td>
+                        <td class="small">{{ $spj->tanggal_pengajuan ? \Carbon\Carbon::parse($spj->tanggal_pengajuan)->translatedFormat('d M Y') : '-' }}</td>
                         <td>
                             <div class="fw-semibold text-dark">{{ $spj->user->name ?? '-' }}</div>
                             <span class="badge bg-light text-dark border" style="font-size: 0.7rem;">{{ $spj->user->role ?? '-' }}</span>
                         </td>
-                        <td class="small">{{ \Carbon\Carbon::parse($spj->tanggal_pengajuan)->translatedFormat('d M Y') }}</td>
                         <td>{{ $spj->sub_kegiatan }}</td>
-                        <td class="fw-bold text-dark">Rp {{ number_format($spj->jumlah_uang, 0, ',', '.') }}</td>
+                        <td class="fw-bold text-dark">Rp{{ number_format($spj->jumlah_uang, 0, ',', '.') }}</td>
                         <td>
-                            @if ($spj->status === 'DRAFT')
-                                <span class="badge bg-secondary">DRAFT</span>
-                            @elseif ($spj->status === 'DIKIRIM_KE_VERIFIKATOR')
-                                <span class="badge bg-primary">DIKIRIM KE VERIFIKATOR</span>
-                            @elseif ($spj->status === 'REVISI_VERIFIKATOR')
-                                <span class="badge bg-danger">REVISI VERIFIKATOR</span>
-                            @elseif ($spj->status === 'DIKIRIM_KE_BENDAHARA')
-                                <span class="badge bg-warning text-dark">DIKIRIM KE BENDAHARA</span>
-                            @elseif ($spj->status === 'REVISI_BENDAHARA')
-                                <span class="badge bg-danger">REVISI BENDAHARA</span>
-                            @elseif ($spj->status === 'SELESAI')
-                                <span class="badge bg-success">SELESAI</span>
-                            @endif
+                            @include('components.spj-status', ['status' => $spj->status])
+                        </td>
+                        <td class="text-center pe-3">
+                            <a href="{{ route('admin.spj.show', $spj->id) }}" class="btn btn-sm btn-outline-primary shadow-sm rounded-3">
+                                <i class="bi bi-eye"></i> Detail
+                            </a>
                         </td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="7" class="text-center py-5 text-muted">
-                            <i class="bi bi-folder-x fs-1 d-block mb-2 text-secondary opacity-50"></i>
-                            <div class="fw-semibold">Belum ada data pengajuan SPJ di sistem</div>
-                        </td>
+                        <td colspan="8" class="text-center py-5 text-muted">Belum ada pengajuan SPJ.</td>
                     </tr>
                 @endforelse
             </tbody>

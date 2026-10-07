@@ -68,4 +68,26 @@ class PengajuanSpj extends Model
     {
         return $this->belongsTo(User::class, 'user_id');
     }
+
+    /**
+     * Relasi ke RiwayatPengajuan
+     */
+    public function riwayatPengajuan(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(RiwayatPengajuan::class, 'pengajuan_spj_id')->orderBy('created_at', 'asc');
+    }
+
+    /**
+     * Helper untuk mencatat riwayat
+     */
+    public function recordRiwayat(string $aksi, string $statusSebelumnya = null, string $catatan = null)
+    {
+        return $this->riwayatPengajuan()->create([
+            'user_id' => \Illuminate\Support\Facades\Auth::id() ?? $this->user_id,
+            'status_sebelumnya' => $statusSebelumnya,
+            'status_sesudahnya' => $this->status,
+            'aksi' => $aksi,
+            'catatan' => $catatan,
+        ]);
+    }
 }

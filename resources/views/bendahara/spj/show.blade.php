@@ -22,13 +22,10 @@
                         <i class="bi bi-arrow-return-left"></i>
                         <span>KEMBALIKAN UNTUK REVISI</span>
                     </button>
-                    <form action="{{ route('bendahara.spj.selesai', $spj->id) }}" method="POST" class="d-inline">
-                        @csrf
-                        <button type="submit" class="btn btn-success btn-sm d-flex align-items-center gap-1 shadow-sm ms-2" onclick="return confirm('Apakah Anda yakin ingin menyelesaikan pengajuan SPJ ini?');">
-                            <i class="bi bi-check-all"></i>
-                            <span>SELESAIKAN</span>
-                        </button>
-                    </form>
+                    <button type="button" class="btn btn-success btn-sm d-flex align-items-center gap-1 shadow-sm ms-2" data-bs-toggle="modal" data-bs-target="#selesaiModal">
+                        <i class="bi bi-check-all"></i>
+                        <span>SELESAIKAN</span>
+                    </button>
                 @endif
             </div>
         </div>
@@ -149,6 +146,9 @@
                         </ul>
                     </div>
                 </div>
+
+                <!-- Timeline Riwayat Pengajuan -->
+                @include('components.spj-timeline', ['spj' => $spj])
             </div>
         </div>
     </div>
@@ -208,6 +208,32 @@
                         <button type="submit" class="btn btn-sm btn-danger">Kirim Catatan Revisi</button>
                     </div>
                 </form>
+            </div>
+        </div>
+    </div>
+@endif
+
+<!-- Modal Selesai -->
+@if ($spj->status === 'DIKIRIM_KE_BENDAHARA')
+    <div class="modal fade text-start" id="selesaiModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content">
+                <div class="modal-header border-0 pb-0">
+                    <h6 class="modal-title fw-bold text-success">
+                        <i class="bi bi-check-all me-1"></i> Selesaikan Pengajuan
+                    </h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body small">
+                    Apakah Anda yakin ingin menyelesaikan pengajuan SPJ <strong>{{ $spj->nomor_spj }}</strong>? Status akan menjadi SELESAI.
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Batal</button>
+                    <form action="{{ route('bendahara.spj.selesai', $spj->id) }}" method="POST" class="d-inline">
+                        @csrf
+                        <button type="submit" class="btn btn-sm btn-success">Ya, Selesaikan</button>
+                    </form>
+                </div>
             </div>
         </div>
     </div>
