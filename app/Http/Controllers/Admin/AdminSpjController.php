@@ -68,4 +68,22 @@ class AdminSpjController extends Controller
 
         return view('admin.spj.history', compact('riwayatList'));
     }
+
+    /**
+     * Hapus pengajuan SPJ berserta seluruh riwayatnya.
+     */
+    public function destroy(int $id)
+    {
+        $spj = PengajuanSpj::findOrFail($id);
+        
+        // Hapus file bukti pembayaran dari storage jika ada
+        if ($spj->bukti_pembayaran && \Illuminate\Support\Facades\Storage::disk('public')->exists($spj->bukti_pembayaran)) {
+            \Illuminate\Support\Facades\Storage::disk('public')->delete($spj->bukti_pembayaran);
+        }
+
+        // Hapus data (otomatis menghapus riwayat_pengajuan karena constraint onDelete cascade di database)
+        $spj->delete();
+
+        return back()->with('success', "Pengajuan SPJ beserta seluruh riwayatnya berhasil dihapus secara permanen.");
+    }
 }

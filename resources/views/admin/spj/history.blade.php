@@ -22,6 +22,7 @@
                     <th>Sub Kegiatan</th>
                     <th>Jumlah Uang</th>
                     <th>Status Akhir</th>
+                    <th class="text-center">Aksi</th>
                 </tr>
             </thead>
             <tbody>
@@ -43,10 +44,40 @@
                                 <span class="badge bg-warning text-dark">{{ $spj->status }}</span>
                             @endif
                         </td>
+                        <td class="text-center pe-3">
+                            <button type="button" class="btn btn-sm btn-outline-danger shadow-sm rounded-3" data-bs-toggle="modal" data-bs-target="#deleteRiwayatModal{{ $spj->id }}" title="Hapus Riwayat">
+                                <i class="bi bi-trash"></i>
+                            </button>
+
+                            <!-- Modal Konfirmasi Hapus -->
+                            <div class="modal fade text-start" id="deleteRiwayatModal{{ $spj->id }}" tabindex="-1" aria-hidden="true">
+                                <div class="modal-dialog modal-dialog-centered modal-sm">
+                                    <div class="modal-content">
+                                        <div class="modal-header border-0 pb-0">
+                                            <h6 class="modal-title fw-bold text-danger">
+                                                <i class="bi bi-exclamation-triangle-fill me-1"></i> Hapus Riwayat?
+                                            </h6>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                        </div>
+                                        <div class="modal-body small">
+                                            Apakah Anda yakin ingin menghapus SPJ <strong>{{ $spj->nomor_spj }}</strong> secara permanen beserta seluruh riwayatnya?
+                                        </div>
+                                        <div class="modal-footer border-0 pt-0">
+                                            <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Batal</button>
+                                            <form action="{{ route('admin.spj.destroy', $spj->id) }}" method="POST" class="d-inline">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="btn btn-sm btn-danger">Hapus Permanen</button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="7" class="text-center py-5 text-muted">
+                        <td colspan="8" class="text-center py-5 text-muted">
                             <i class="bi bi-clock-history fs-1 d-block mb-2 text-secondary opacity-50"></i>
                             <div class="fw-semibold">Belum ada riwayat pengajuan SPJ yang selesai</div>
                         </td>

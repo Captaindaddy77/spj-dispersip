@@ -84,9 +84,39 @@
                             @include('components.spj-status', ['status' => $spj->status])
                         </td>
                         <td class="text-center pe-3">
-                            <a href="{{ route('admin.spj.show', $spj->id) }}" class="btn btn-sm btn-outline-primary shadow-sm rounded-3">
-                                <i class="bi bi-eye"></i> Detail
-                            </a>
+                            <div class="d-flex justify-content-center gap-2">
+                                <a href="{{ route('admin.spj.show', $spj->id) }}" class="btn btn-sm btn-outline-primary shadow-sm rounded-3">
+                                    <i class="bi bi-eye"></i> Detail
+                                </a>
+                                <button type="button" class="btn btn-sm btn-outline-danger shadow-sm rounded-3" data-bs-toggle="modal" data-bs-target="#deleteModal{{ $spj->id }}">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+
+                            <!-- Modal Konfirmasi Hapus -->
+                            <div class="modal fade text-start" id="deleteModal{{ $spj->id }}" tabindex="-1" aria-hidden="true">
+                                <div class="modal-dialog modal-dialog-centered modal-sm">
+                                    <div class="modal-content">
+                                        <div class="modal-header border-0 pb-0">
+                                            <h6 class="modal-title fw-bold text-danger">
+                                                <i class="bi bi-exclamation-triangle-fill me-1"></i> Hapus Pengajuan?
+                                            </h6>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                        </div>
+                                        <div class="modal-body small">
+                                            Apakah Anda yakin ingin menghapus SPJ <strong>{{ $spj->nomor_spj }}</strong> secara permanen beserta seluruh riwayatnya?
+                                        </div>
+                                        <div class="modal-footer border-0 pt-0">
+                                            <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Batal</button>
+                                            <form action="{{ route('admin.spj.destroy', $spj->id) }}" method="POST" class="d-inline">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="btn btn-sm btn-danger">Hapus Permanen</button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         </td>
                     </tr>
                 @empty

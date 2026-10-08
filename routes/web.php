@@ -38,6 +38,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/spj', [AdminSpjController::class, 'index'])->name('spj.index');
         Route::get('/spj/history', [AdminSpjController::class, 'history'])->name('spj.history');
         Route::get('/spj/{id}', [AdminSpjController::class, 'show'])->name('spj.show');
+        Route::delete('/spj/{id}', [AdminSpjController::class, 'destroy'])->name('spj.destroy');
     });
 
     // ================= RUTE USER BIDANG =================
