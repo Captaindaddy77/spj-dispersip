@@ -37,12 +37,16 @@ class DummySpjSeeder extends Seeder
         ];
 
         foreach ($bidangUsers as $user) {
-            foreach ($statuses as $idx => $status) {
+            // Pilih 3 status secara acak agar total data tidak terlalu banyak (sekitar 12 data)
+            $randomStatusKeys = array_rand($statuses, 3);
+            
+            foreach ($randomStatusKeys as $key) {
+                $status = $statuses[$key];
                 $subKegiatan = $kegiatanList[array_rand($kegiatanList)] . ' Bagian ' . $user->role;
                 
                 $spj = \App\Models\PengajuanSpj::create([
                     'user_id' => $user->id,
-                    'nomor_spj' => 'SPJ/' . strtoupper(substr($user->role, 0, 4)) . '/' . rand(100,999) . '/' . $idx . '/' . time(),
+                    'nomor_spj' => 'SPJ/' . strtoupper(substr($user->role, 0, 4)) . '/' . rand(100,999) . '/' . $key . '/' . time(),
                     'tanggal_pengajuan' => now()->subDays(rand(1, 30)),
                     'sub_kegiatan' => $subKegiatan,
                     'jumlah_uang' => rand(10, 100) * 150000,
