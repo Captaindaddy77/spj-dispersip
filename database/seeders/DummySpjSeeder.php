@@ -37,8 +37,8 @@ class DummySpjSeeder extends Seeder
         ];
 
         foreach ($bidangUsers as $user) {
-            // Pilih 3 status secara acak agar total data tidak terlalu banyak (sekitar 12 data)
-            $randomStatusKeys = array_rand($statuses, 3);
+            // Pilih 5 status secara acak agar total data pas 20 (4 bidang * 5 data)
+            $randomStatusKeys = array_rand($statuses, 5);
             
             foreach ($randomStatusKeys as $key) {
                 $status = $statuses[$key];
