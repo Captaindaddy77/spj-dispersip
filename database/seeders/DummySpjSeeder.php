@@ -25,15 +25,28 @@ class DummySpjSeeder extends Seeder
             \App\Models\PengajuanSpj::STATUS_SELESAI
         ];
 
+        $kegiatanList = [
+            'Pengadaan Alat Tulis Kantor (ATK) dan Barang Cetakan',
+            'Belanja Makanan dan Minuman Rapat Koordinasi',
+            'Pemeliharaan Kendaraan Dinas Operasional',
+            'Perjalanan Dinas Dalam Daerah',
+            'Belanja Modal Peralatan dan Mesin',
+            'Penyelenggaraan Bimbingan Teknis dan Sosialisasi',
+            'Pengadaan Seragam Dinas Pegawai',
+            'Pemeliharaan Gedung dan Bangunan Kantor'
+        ];
+
         foreach ($bidangUsers as $user) {
             foreach ($statuses as $idx => $status) {
+                $subKegiatan = $kegiatanList[array_rand($kegiatanList)] . ' Bagian ' . $user->role;
+                
                 $spj = \App\Models\PengajuanSpj::create([
                     'user_id' => $user->id,
                     'nomor_spj' => 'SPJ/' . strtoupper(substr($user->role, 0, 4)) . '/' . rand(100,999) . '/' . $idx . '/' . time(),
                     'tanggal_pengajuan' => now()->subDays(rand(1, 30)),
-                    'sub_kegiatan' => 'Kegiatan Dummy ' . $status . ' ' . $user->role,
+                    'sub_kegiatan' => $subKegiatan,
                     'jumlah_uang' => rand(10, 100) * 150000,
-                    'uraian' => 'Deskripsi kegiatan untuk pengadaan ATK dan konsumsi pada bidang ' . $user->role,
+                    'uraian' => 'Pengajuan biaya untuk ' . strtolower($subKegiatan) . ' tahun anggaran 2026.',
                     'status' => $status
                 ]);
                 
