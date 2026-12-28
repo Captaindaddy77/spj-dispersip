@@ -12,7 +12,8 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule): void
     {
-        // $schedule->command('inspire')->hourly();
+        // Jalankan pembersihan otomatis draft kadaluwarsa (7 hari) dan SPJ selesai (3 hari) setiap hari pukul 01:00 WITA
+        $schedule->command('spj:cleanup')->dailyAt('01:00');
     }
 
     /**

@@ -4,9 +4,26 @@
 
 @section('content')
 <div class="row mb-4 align-items-center">
-    <div class="col-md-8">
+    <div class="col-md-7">
         <h4 class="fw-bold mb-1"><i class="bi bi-folder-fill text-primary me-2"></i>Data Pengajuan SPJ</h4>
         <p class="text-muted small mb-0">Pemantauan seluruh pengajuan dari semua bidang. Akses hanya-baca (ReadOnly).</p>
+    </div>
+    <div class="col-md-5 text-md-end mt-3 mt-md-0 d-flex flex-wrap justify-content-md-end gap-2">
+        @php
+            $exportParams = array_filter([
+                'jenis' => 'rekap-periode',
+                'bidang' => request('bidang'),
+                'status' => request('status'),
+                'tanggal_mulai' => request('tanggal'),
+                'tanggal_selesai' => request('tanggal'),
+            ], fn($v) => $v !== null && $v !== '');
+        @endphp
+        <a href="{{ route('laporan.hasil', array_merge($exportParams, ['output' => 'print'])) }}" target="_blank" class="btn btn-outline-danger btn-sm fw-semibold shadow-sm">
+            <i class="bi bi-printer-fill me-1"></i> Cetak Rekap (PDF)
+        </a>
+        <a href="{{ route('laporan.hasil', array_merge($exportParams, ['output' => 'csv'])) }}" class="btn btn-outline-success btn-sm fw-semibold shadow-sm">
+            <i class="bi bi-file-earmark-excel-fill me-1"></i> Export Excel
+        </a>
     </div>
 </div>
 
@@ -37,7 +54,6 @@
                     <option value="DIKIRIM_KE_VERIFIKATOR" {{ request('status') === 'DIKIRIM_KE_VERIFIKATOR' ? 'selected' : '' }}>DIKIRIM KE VERIFIKATOR</option>
                     <option value="REVISI_VERIFIKATOR" {{ request('status') === 'REVISI_VERIFIKATOR' ? 'selected' : '' }}>REVISI VERIFIKATOR</option>
                     <option value="DIKIRIM_KE_BENDAHARA" {{ request('status') === 'DIKIRIM_KE_BENDAHARA' ? 'selected' : '' }}>DIKIRIM KE BENDAHARA</option>
-                    <option value="REVISI_BENDAHARA" {{ request('status') === 'REVISI_BENDAHARA' ? 'selected' : '' }}>REVISI BENDAHARA</option>
                     <option value="SELESAI" {{ request('status') === 'SELESAI' ? 'selected' : '' }}>SELESAI</option>
                 </select>
             </div>

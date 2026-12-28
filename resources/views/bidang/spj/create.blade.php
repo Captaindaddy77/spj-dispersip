@@ -22,24 +22,16 @@
                     @csrf
 
                     <div class="row g-4">
-                        <!-- Nomor SPJ (Manual Input) -->
+                        <!-- Nomor SPJ (Otomatis Auto Increment) -->
                         <div class="col-12 col-md-6">
                             <label for="nomor_spj" class="form-label fw-semibold small text-secondary">
-                                Nomor SPJ Resmi <span class="text-danger">*</span>
+                                Nomor SPJ <span class="badge bg-primary-subtle text-primary ms-1">Otomatis</span>
                             </label>
                             <input type="text" 
-                                   class="form-control @error('nomor_spj') is-invalid @enderror" 
+                                   class="form-control bg-light fw-bold text-primary" 
                                    id="nomor_spj" 
-                                   name="nomor_spj" 
-                                   value="{{ old('nomor_spj') }}" 
-                                   placeholder="Contoh: 027/SPJ-SEKR/X/2026" 
-                                   required>
-                            <div class="form-text small text-muted">
-                                <i class="bi bi-info-circle me-1"></i> Diinput manual sesuai nomor surat resmi dari Dinas.
-                            </div>
-                            @error('nomor_spj')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
+                                   value="{{ $nomorSpj }}" 
+                                   readonly>
                         </div>
 
                         <!-- Tanggal Pengajuan -->
@@ -58,18 +50,22 @@
                             @enderror
                         </div>
 
-                        <!-- Sub Kegiatan -->
+                        <!-- Sub Kegiatan (Dropdown) -->
                         <div class="col-12 col-md-6">
                             <label for="sub_kegiatan" class="form-label fw-semibold small text-secondary">
                                 Sub Kegiatan <span class="text-danger">*</span>
                             </label>
-                            <input type="text" 
-                                   class="form-control @error('sub_kegiatan') is-invalid @enderror" 
-                                   id="sub_kegiatan" 
-                                   name="sub_kegiatan" 
-                                   value="{{ old('sub_kegiatan') }}" 
-                                   placeholder="Contoh: Pengadaan Alat Tulis Kantor dan Penjilidan" 
-                                   required>
+                            <select class="form-select @error('sub_kegiatan') is-invalid @enderror" 
+                                    id="sub_kegiatan" 
+                                    name="sub_kegiatan" 
+                                    required>
+                                <option value="" disabled {{ old('sub_kegiatan') ? '' : 'selected' }}>-- Pilih Sub Kegiatan --</option>
+                                @foreach(\App\Models\PengajuanSpj::SUB_KEGIATAN_OPTIONS as $option)
+                                    <option value="{{ $option }}" {{ old('sub_kegiatan') === $option ? 'selected' : '' }}>
+                                        {{ $option }}
+                                    </option>
+                                @endforeach
+                            </select>
                             @error('sub_kegiatan')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
@@ -93,9 +89,6 @@
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
-                            <div class="form-text small text-muted">
-                                Sistem otomatis mengatur formatnya. (Contoh: <code>1.500.000</code>).
-                            </div>
                         </div>
 
                         <!-- Uraian -->
@@ -114,7 +107,7 @@
                             @enderror
                         </div>
 
-                        <!-- Upload Bukti Pembayaran (Prompt 6: Maksimal 512 KB, JPG/JPEG/PNG) -->
+                        <!-- Upload Bukti Pembayaran (Maksimal 2 MB, JPG/JPEG/PNG/PDF) -->
                         <div class="col-12">
                             <label for="bukti_pembayaran" class="form-label fw-semibold small text-secondary">
                                 Bukti Pembayaran / Nota (Opsional)
@@ -124,11 +117,11 @@
                                        class="form-control @error('bukti_pembayaran') is-invalid @enderror" 
                                        id="bukti_pembayaran" 
                                        name="bukti_pembayaran" 
-                                       accept=".jpg,.jpeg,.png,image/jpeg,image/png"
-                                       onchange="previewImage(this)">
+                                       accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"
+                                       onchange="handleFileSelect(this)">
                                 <div class="d-flex align-items-center justify-content-between mt-2 text-muted small">
-                                    <span><i class="bi bi-file-earmark-image me-1"></i> Format: <strong>JPG, JPEG, PNG</strong></span>
-                                    <span class="badge bg-warning text-dark"><i class="bi bi-shield-check me-1"></i> Maksimal 512 KB</span>
+                                    <span><i class="bi bi-file-earmark-arrow-up me-1"></i> Format: <strong>JPG, JPEG, PNG, PDF</strong></span>
+                                    <span class="badge bg-secondary text-white"><i class="bi bi-shield-check me-1"></i> Maksimal 2 MB</span>
                                 </div>
                                 @error('bukti_pembayaran')
                                     <div class="invalid-feedback d-block">{{ $message }}</div>
@@ -138,6 +131,16 @@
                                 <div id="previewContainer" class="mt-3 d-none">
                                     <div class="small fw-semibold text-secondary mb-1">Pratinjau Gambar:</div>
                                     <img id="imagePreview" src="#" alt="Pratinjau Bukti" class="img-thumbnail rounded-3" style="max-height: 180px;">
+                                </div>
+
+                                <!-- PDF Preview Notice -->
+                                <div id="pdfNoticeContainer" class="mt-3 d-none">
+                                    <div class="alert alert-info py-2 px-3 mb-0 d-inline-flex align-items-center gap-2 small">
+                                        <i class="bi bi-file-earmark-pdf-fill text-danger fs-5"></i>
+                                        <div>
+                                            Dokumen PDF terpilih: <strong id="pdfFileName"></strong>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -160,23 +163,33 @@
 
 @push('scripts')
 <script>
-    function previewImage(input) {
+    function handleFileSelect(input) {
         const previewContainer = document.getElementById('previewContainer');
         const imagePreview = document.getElementById('imagePreview');
+        const pdfNoticeContainer = document.getElementById('pdfNoticeContainer');
+        const pdfFileName = document.getElementById('pdfFileName');
+
+        previewContainer.classList.add('d-none');
+        pdfNoticeContainer.classList.add('d-none');
+
         if (input.files && input.files[0]) {
             const file = input.files[0];
-            // Validasi client-side ramah pengguna jika melebihi 512 KB (524288 bytes)
-            if (file.size > 524288) {
-                alert('Peringatan: Ukuran bukti pembayaran maksimal 512 KB. File Anda: ' + (file.size / 1024).toFixed(1) + ' KB.');
+            // Validasi client-side: maksimal 2 MB (2097152 bytes)
+            if (file.size > 2097152) {
+                alert('Peringatan: Ukuran bukti pembayaran maksimal 2 MB. File Anda: ' + (file.size / 1024 / 1024).toFixed(2) + ' MB.');
             }
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                imagePreview.src = e.target.result;
-                previewContainer.classList.remove('d-none');
-            };
-            reader.readAsDataURL(file);
-        } else {
-            previewContainer.classList.add('d-none');
+
+            if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+                pdfFileName.textContent = file.name;
+                pdfNoticeContainer.classList.remove('d-none');
+            } else if (file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    imagePreview.src = e.target.result;
+                    previewContainer.classList.remove('d-none');
+                };
+                reader.readAsDataURL(file);
+            }
         }
     }
 

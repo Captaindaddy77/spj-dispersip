@@ -16,15 +16,15 @@
                 </h4>
             </div>
 
-            <div class="d-flex align-items-center gap-2">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <a href="{{ route('laporan.lembar-kendali', $spj->id) }}" target="_blank" class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1 shadow-sm">
+                    <i class="bi bi-printer"></i>
+                    <span>Cetak Bukti SPJ</span>
+                </a>
                 @if ($spj->status === 'DIKIRIM_KE_BENDAHARA')
-                    <button type="button" class="btn btn-danger btn-sm d-flex align-items-center gap-1 shadow-sm" data-bs-toggle="modal" data-bs-target="#revisiModal">
-                        <i class="bi bi-arrow-return-left"></i>
-                        <span>KEMBALIKAN UNTUK REVISI</span>
-                    </button>
-                    <button type="button" class="btn btn-success btn-sm d-flex align-items-center gap-1 shadow-sm ms-2" data-bs-toggle="modal" data-bs-target="#selesaiModal">
+                    <button type="button" class="btn btn-success btn-sm d-flex align-items-center gap-1 shadow-sm" data-bs-toggle="modal" data-bs-target="#selesaiModal">
                         <i class="bi bi-check-all"></i>
-                        <span>SELESAIKAN</span>
+                        <span>SELESAIKAN & CAIRKAN</span>
                     </button>
                 @endif
             </div>
@@ -40,8 +40,6 @@
                             <div>
                                 @if ($spj->status === 'DIKIRIM_KE_BENDAHARA')
                                     <span class="badge bg-warning fs-6 px-3 py-2 text-dark">SIAP DICAIRKAN</span>
-                                @elseif ($spj->status === 'REVISI_BENDAHARA')
-                                    <span class="badge bg-danger fs-6 px-3 py-2">DIKEMBALIKAN (REVISI)</span>
                                 @else
                                     <span class="badge bg-secondary fs-6 px-3 py-2">{{ str_replace('_', ' ', $spj->status) }}</span>
                                 @endif
@@ -100,19 +98,43 @@
                     </div>
                     <div class="card-body p-4 text-center">
                         @if ($spj->bukti_pembayaran && \Illuminate\Support\Facades\Storage::disk('public')->exists($spj->bukti_pembayaran))
-                            <div class="position-relative d-inline-block">
-                                <img src="{{ asset('storage/' . $spj->bukti_pembayaran) }}" 
-                                     alt="Bukti Pembayaran" 
-                                     class="img-thumbnail rounded-3 shadow-sm cursor-pointer" 
-                                     style="max-height: 220px; object-fit: cover; cursor: pointer;"
-                                     data-bs-toggle="modal" 
-                                     data-bs-target="#imageModal">
-                                <div class="mt-2 text-center">
-                                    <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#imageModal">
-                                        <i class="bi bi-zoom-in me-1"></i> Perbesar Bukti
-                                    </button>
+                            @php
+                                $isPdf = \Illuminate\Support\Str::endsWith(strtolower($spj->bukti_pembayaran), '.pdf');
+                            @endphp
+
+                            @if($isPdf)
+                                <div class="p-3 bg-light rounded-3 text-center">
+                                    <div class="display-5 text-danger mb-2">
+                                        <i class="bi bi-file-earmark-pdf"></i>
+                                    </div>
+                                    <div class="fw-bold small text-dark mb-1">Dokumen Lampiran SPJ (PDF)</div>
+                                    <div class="text-muted small mb-3 text-truncate" style="max-width: 250px; margin: 0 auto;">
+                                        {{ basename($spj->bukti_pembayaran) }}
+                                    </div>
+                                    <div class="d-flex justify-content-center gap-2">
+                                        <a href="{{ asset('storage/' . $spj->bukti_pembayaran) }}" target="_blank" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-eye me-1"></i> Buka PDF
+                                        </a>
+                                        <a href="{{ asset('storage/' . $spj->bukti_pembayaran) }}" download class="btn btn-sm btn-danger">
+                                            <i class="bi bi-download me-1"></i> Unduh
+                                        </a>
+                                    </div>
                                 </div>
-                            </div>
+                            @else
+                                <div class="position-relative d-inline-block">
+                                    <img src="{{ asset('storage/' . $spj->bukti_pembayaran) }}" 
+                                         alt="Bukti Pembayaran" 
+                                         class="img-thumbnail rounded-3 shadow-sm cursor-pointer" 
+                                         style="max-height: 220px; object-fit: cover; cursor: pointer;"
+                                         data-bs-toggle="modal" 
+                                         data-bs-target="#imageModal">
+                                    <div class="mt-2 text-center">
+                                        <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#imageModal">
+                                            <i class="bi bi-zoom-in me-1"></i> Perbesar Bukti
+                                        </button>
+                                    </div>
+                                </div>
+                            @endif
                         @else
                             <div class="py-4 text-muted">
                                 <i class="bi bi-file-earmark-x fs-1 d-block mb-2 opacity-50"></i>
@@ -182,36 +204,6 @@
     </div>
 @endif
 
-<!-- Modal Revisi -->
-@if ($spj->status === 'DIKIRIM_KE_BENDAHARA')
-    <div class="modal fade text-start" id="revisiModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header border-0 pb-0">
-                    <h6 class="modal-title fw-bold text-danger">
-                        <i class="bi bi-arrow-return-left me-1"></i> Kembalikan untuk Revisi
-                    </h6>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <form action="{{ route('bendahara.spj.revisi', $spj->id) }}" method="POST">
-                    @csrf
-                    <div class="modal-body small">
-                        <p>Silakan tuliskan catatan revisi untuk User Bidang agar mereka dapat memperbaiki pengajuan ini.</p>
-                        <div class="mb-3">
-                            <label for="catatan_bendahara" class="form-label fw-bold">Catatan Revisi Bendahara <span class="text-danger">*</span></label>
-                            <textarea class="form-control" id="catatan_bendahara" name="catatan_bendahara" rows="4" required minlength="10" placeholder="Contoh: Bukti tidak sesuai dengan jumlah uang."></textarea>
-                            <div class="form-text">Minimal 10 karakter.</div>
-                        </div>
-                    </div>
-                    <div class="modal-footer border-0 pt-0">
-                        <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Batal</button>
-                        <button type="submit" class="btn btn-sm btn-danger">Kirim Catatan Revisi</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-@endif
 
 <!-- Modal Selesai -->
 @if ($spj->status === 'DIKIRIM_KE_BENDAHARA')

@@ -101,28 +101,28 @@
                 <div class="col-lg-5">
                     <div class="hero-card p-4 text-white">
                         <h5 class="fw-bold mb-3 d-flex align-items-center gap-2">
-                            <i class="bi bi-check2-circle text-success"></i> Status Tahap Implementasi
+                            <i class="bi bi-shield-check text-success"></i> Sistem Informasi Siap Pakai
                         </h5>
                         <ul class="list-unstyled mb-0 small">
                             <li class="d-flex align-items-start gap-2 mb-3">
                                 <i class="bi bi-check-circle-fill text-success mt-1"></i>
                                 <div>
-                                    <div class="fw-semibold">Tahap 1: Setup Awal Project</div>
-                                    <div class="text-white-50">Laravel 10, Blade Layout Bootstrap 5, MySQL DB <code>spj_dispersip</code> terhubung.</div>
+                                    <div class="fw-semibold">Arsitektur Laravel Terpadu</div>
+                                    <div class="text-white-50">Laravel Framework, antarmuka Bootstrap 5 responsif, dan database MySQL terstruktur.</div>
                                 </div>
                             </li>
                             <li class="d-flex align-items-start gap-2 mb-3">
                                 <i class="bi bi-check-circle-fill text-success mt-1"></i>
                                 <div>
-                                    <div class="fw-semibold">Tahap 2: Autentikasi & Role Multi-User</div>
-                                    <div class="text-white-50">7 Akun Role (Admin, Verifikator, Bendahara, Sekretariat, BINWAS, Pengelolaan, PPKM).</div>
+                                    <div class="fw-semibold">Otorisasi Berbasis Peran (Multi-User)</div>
+                                    <div class="text-white-50">Hak akses terisolasi untuk Bidang (Sekretariat, BINWAS, Kearsipan, PPKM), Verifikator, Bendahara, dan Admin.</div>
                                 </div>
                             </li>
                             <li class="d-flex align-items-start gap-2">
                                 <i class="bi bi-check-circle-fill text-success mt-1"></i>
                                 <div>
-                                    <div class="fw-semibold">Tahap 3: Database Pengajuan SPJ</div>
-                                    <div class="text-white-50">Tabel <code>pengajuan_spj</code>, model <code>PengajuanSpj</code>, input manual nomor SPJ unik.</div>
+                                    <div class="fw-semibold">Alur & Penomoran Otomatis</div>
+                                    <div class="text-white-50">Penomoran SPJ auto-increment per bidang, alur verifikasi berkas, hingga pencairan bendahara.</div>
                                 </div>
                             </li>
                         </ul>
@@ -148,7 +148,7 @@
                         <div class="text-success fs-3 mb-2"><i class="bi bi-people-fill"></i></div>
                         <h5 class="fw-bold mb-1">User Bidang</h5>
                         <span class="badge bg-success mb-3">Pengaju SPJ</span>
-                        <p class="text-muted small mb-2">Menginput nomor SPJ manual, rincian kegiatan, jumlah uang, serta bukti pembayaran:</p>
+                        <p class="text-muted small mb-2">Membuat pengajuan dengan nomor otomatis per bidang, rincian sub kegiatan, nominal, serta bukti transaksi:</p>
                         <ul class="text-muted small ps-3 mb-0">
                             <li>Sekretariat</li>
                             <li>BINWAS (Pembinaan & Pengawasan)</li>
@@ -177,7 +177,7 @@
                         <h5 class="fw-bold mb-1">Bendahara</h5>
                         <span class="badge bg-warning text-dark mb-3">Pencairan</span>
                         <p class="text-muted small mb-0">
-                            Memeriksa kesesuaian anggaran pengeluaran, memberikan revisi bendahara jika ada ketidakcocokan nilai, dan melakukan finalisasi pembayaran SPJ.
+                            Memeriksa kesesuaian anggaran pengeluaran serta melakukan finalisasi dan pencairan pembayaran SPJ yang telah diverifikasi.
                         </p>
                     </div>
                 </div>

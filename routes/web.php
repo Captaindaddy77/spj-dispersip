@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Bendahara\BendaharaSpjController;
 use App\Http\Controllers\Bidang\PengajuanSpjController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\Verifikator\VerifikatorSpjController;
 use Illuminate\Support\Facades\Route;
 
@@ -14,9 +15,9 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
-// Halaman Utama / Landing Page
+// Halaman Utama: Langsung ke login (atau dashboard jika sudah login)
 Route::get('/', function () {
-    return view('welcome');
+    return auth()->check() ? redirect()->route('dashboard') : redirect()->route('login');
 })->name('home');
 
 // Rute Tamu (Hanya untuk yang belum login)
@@ -69,6 +70,13 @@ Route::middleware('auth')->group(function () {
         Route::get('/spj/history', [BendaharaSpjController::class, 'history'])->name('spj.history');
         Route::get('/spj/{id}', [BendaharaSpjController::class, 'show'])->name('spj.show');
         Route::post('/spj/{id}/selesai', [BendaharaSpjController::class, 'selesai'])->name('spj.selesai');
-        Route::post('/spj/{id}/revisi', [BendaharaSpjController::class, 'revisi'])->name('spj.revisi');
+    });
+
+    // ================= RUTE LAPORAN & CETAK (SEMUA ROLE TERAUTENTIKASI) =================
+    Route::prefix('laporan')->name('laporan.')->group(function () {
+        Route::get('/', [LaporanController::class, 'index'])->name('index');
+        Route::get('/hasil', [LaporanController::class, 'hasil'])->name('hasil');
+        Route::get('/lembar-kendali/{id}', [LaporanController::class, 'lembarKendali'])->name('lembar-kendali');
+        Route::get('/{jenis}', [LaporanController::class, 'show'])->name('show');
     });
 });

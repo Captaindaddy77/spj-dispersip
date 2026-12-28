@@ -23,21 +23,24 @@
                 </div>
             @endif
 
-            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="card auth-card">
                 <div class="card-header bg-white border-0 pt-4 pb-2 text-center">
                     <div class="mb-3">
-                        <img src="{{ asset('images/logo.png') }}" alt="Logo Banjarmasin" width="95" class="img-fluid drop-shadow">
+                        <img src="{{ asset('images/logo.png') }}" alt="Logo Kota Banjarmasin" width="90" class="img-fluid drop-shadow">
                     </div>
-                    <h4 class="fw-bold mb-1 text-dark">Sistem Laporan SPJ</h4>
-                    <p class="text-muted small mb-0">Dinas Perpustakaan & Kearsipan Kota Banjarmasin</p>
+                    <div class="text-uppercase fw-semibold text-muted tracking-wider" style="font-size: 0.72rem; letter-spacing: 1.5px;">
+                        Pemerintah Kota Banjarmasin
+                    </div>
+                    <h4 class="fw-bold mb-1 text-dark" style="color: #0a4d3c !important;">Sistem Informasi SPJ</h4>
+                    <p class="text-muted small mb-0">Dinas Perpustakaan dan Kearsipan (DISPERSIP)</p>
                 </div>
 
-                <div class="card-body p-4 pt-2">
+                <div class="card-body p-4 pt-3">
                     <form action="{{ route('login.submit') }}" method="POST" autocomplete="off">
                         @csrf
 
                         <div class="mb-3">
-                            <label for="email" class="form-label small fw-semibold text-secondary">Alamat Email</label>
+                            <label for="email" class="form-label small fw-semibold text-secondary">Alamat Email Dinas</label>
                             <div class="input-group">
                                 <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-envelope"></i></span>
                                 <input type="email" 
@@ -55,7 +58,7 @@
                         </div>
 
                         <div class="mb-3">
-                            <label for="password" class="form-label small fw-semibold text-secondary">Password</label>
+                            <label for="password" class="form-label small fw-semibold text-secondary">Kata Sandi</label>
                             <div class="input-group">
                                 <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-key"></i></span>
                                 <input type="password" 
@@ -70,76 +73,21 @@
                             </div>
                         </div>
 
-                        <div class="d-flex justify-content-between align-items-center mb-4">
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" name="remember" id="remember" {{ old('remember') ? 'checked' : '' }}>
-                                <label class="form-check-label small text-muted" for="remember">
-                                    Ingat saya di perangkat ini
-                                </label>
-                            </div>
-                        </div>
-
                         <div class="d-grid mb-3">
-                            <button type="submit" class="btn btn-primary btn-lg fs-6 fw-semibold py-2 rounded-3 shadow-sm">
-                                <i class="bi bi-box-arrow-in-right me-1"></i> Masuk ke Sistem
+                            <button type="submit" class="btn btn-pemko btn-lg fs-6 fw-semibold py-2 rounded-3 shadow-sm">
+                                <i class="bi bi-box-arrow-in-right me-1"></i> Masuk ke Portal SPJ
                             </button>
                         </div>
                     </form>
 
                     <div class="text-center">
                         <small class="text-muted">
-                            <i class="bi bi-info-circle me-1"></i> Akun dikelola oleh Administrator (Tidak ada registrasi publik).
+                            <i class="bi bi-info-circle me-1"></i> Silakan masuk menggunakan akun resmi dinas Anda.
                         </small>
                     </div>
                 </div>
-
-                {{-- Demo Accounts Quick Helper --}}
-                <div class="card-footer bg-light border-top p-3">
-                    <div class="d-flex align-items-center justify-content-between mb-2">
-                        <span class="small fw-bold text-dark"><i class="bi bi-people-fill me-1"></i> Akun Pengujian (Seeder):</span>
-                        <span class="badge bg-secondary small">Password: password</span>
-                    </div>
-                    <div class="d-flex flex-wrap gap-1">
-                        <button type="button" class="btn btn-sm btn-outline-danger py-1 px-2" style="font-size: 0.73rem;" onclick="setLogin('admin@dispersip.test')">
-                            Administrator
-                        </button>
-                        <button type="button" class="btn btn-sm btn-outline-info py-1 px-2" style="font-size: 0.73rem;" onclick="setLogin('verifikator@dispersip.test')">
-                            Verifikator
-                        </button>
-                        <button type="button" class="btn btn-sm btn-outline-warning py-1 px-2 text-dark" style="font-size: 0.73rem;" onclick="setLogin('bendahara@dispersip.test')">
-                            Bendahara
-                        </button>
-                        <button type="button" class="btn btn-sm btn-outline-success py-1 px-2" style="font-size: 0.73rem;" onclick="setLogin('sekretariat@dispersip.test')">
-                            Sekretariat
-                        </button>
-                        <button type="button" class="btn btn-sm btn-outline-success py-1 px-2" style="font-size: 0.73rem;" onclick="setLogin('binwas@dispersip.test')">
-                            BINWAS
-                        </button>
-                        <button type="button" class="btn btn-sm btn-outline-success py-1 px-2" style="font-size: 0.73rem;" onclick="setLogin('pengelolaan@dispersip.test')">
-                            Pengelolaan Kearsipan
-                        </button>
-                        <button type="button" class="btn btn-sm btn-outline-success py-1 px-2" style="font-size: 0.73rem;" onclick="setLogin('ppkm@dispersip.test')">
-                            PPKM
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <div class="text-center mt-3 text-white-50 small">
-                <a href="{{ route('home') }}" class="text-white-50 text-decoration-none">
-                    <i class="bi bi-arrow-left me-1"></i> Kembali ke Halaman Utama
-                </a>
             </div>
         </div>
     </div>
 </div>
-
-@push('scripts')
-<script>
-    function setLogin(email) {
-        document.getElementById('email').value = email;
-        document.getElementById('password').value = 'password';
-    }
-</script>
-@endpush
 @endsection

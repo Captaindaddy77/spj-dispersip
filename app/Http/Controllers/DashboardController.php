@@ -25,7 +25,7 @@ class DashboardController extends Controller
                 'total_pengajuan' => PengajuanSpj::count(),
                 'menunggu_verifikator' => PengajuanSpj::where('status', PengajuanSpj::STATUS_DIKIRIM_KE_VERIFIKATOR)->count(),
                 'menunggu_bendahara' => PengajuanSpj::where('status', PengajuanSpj::STATUS_DIKIRIM_KE_BENDAHARA)->count(),
-                'revisi' => PengajuanSpj::whereIn('status', [PengajuanSpj::STATUS_REVISI_VERIFIKATOR, PengajuanSpj::STATUS_REVISI_BENDAHARA])->count(),
+                'revisi' => PengajuanSpj::where('status', PengajuanSpj::STATUS_REVISI_VERIFIKATOR)->count(),
                 'selesai' => PengajuanSpj::where('status', PengajuanSpj::STATUS_SELESAI)->count(),
                 'total_nilai_spj' => PengajuanSpj::where('status', PengajuanSpj::STATUS_SELESAI)->sum('jumlah_uang'),
                 
@@ -41,10 +41,7 @@ class DashboardController extends Controller
                 'total_pengajuan' => (clone $mySpj)->count(),
                 'draft' => (clone $mySpj)->where('status', PengajuanSpj::STATUS_DRAFT)->count(),
                 'menunggu_verifikator' => (clone $mySpj)->where('status', PengajuanSpj::STATUS_DIKIRIM_KE_VERIFIKATOR)->count(),
-                'revisi' => (clone $mySpj)->whereIn('status', [
-                    PengajuanSpj::STATUS_REVISI_VERIFIKATOR,
-                    PengajuanSpj::STATUS_REVISI_BENDAHARA,
-                ])->count(),
+                'revisi' => (clone $mySpj)->where('status', PengajuanSpj::STATUS_REVISI_VERIFIKATOR)->count(),
                 'menunggu_bendahara' => (clone $mySpj)->where('status', PengajuanSpj::STATUS_DIKIRIM_KE_BENDAHARA)->count(),
                 'selesai' => (clone $mySpj)->where('status', PengajuanSpj::STATUS_SELESAI)->count(),
             ];
@@ -61,7 +58,6 @@ class DashboardController extends Controller
             $stats = [
                 'menunggu_pemeriksaan' => PengajuanSpj::where('status', PengajuanSpj::STATUS_DIKIRIM_KE_BENDAHARA)->count(),
                 'pengajuan_selesai' => PengajuanSpj::where('status', PengajuanSpj::STATUS_SELESAI)->count(),
-                'pengajuan_revisi' => PengajuanSpj::where('status', PengajuanSpj::STATUS_REVISI_BENDAHARA)->count(),
                 'total_nilai_spj' => PengajuanSpj::where('status', PengajuanSpj::STATUS_SELESAI)->sum('jumlah_uang'),
             ];
         }

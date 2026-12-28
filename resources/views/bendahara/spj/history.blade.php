@@ -8,6 +8,14 @@
         <h4 class="fw-bold mb-1"><i class="bi bi-journal-check text-warning me-2"></i>Riwayat Pengajuan (Bendahara)</h4>
         <p class="text-muted small mb-0">Arsip pengajuan SPJ yang telah selesai dicairkan atau dikembalikan revisi.</p>
     </div>
+    <div class="col-md-6 text-md-end mt-3 mt-md-0 d-flex flex-wrap justify-content-md-end gap-2">
+        <a href="{{ route('laporan.show', ['jenis' => 'selesai', 'output' => 'print']) }}" target="_blank" class="btn btn-outline-danger btn-sm fw-semibold shadow-sm">
+            <i class="bi bi-printer-fill me-1"></i> Cetak Laporan Pencairan (PDF)
+        </a>
+        <a href="{{ route('laporan.show', ['jenis' => 'selesai', 'output' => 'csv']) }}" class="btn btn-outline-success btn-sm fw-semibold shadow-sm">
+            <i class="bi bi-file-earmark-excel-fill me-1"></i> Export Excel
+        </a>
+    </div>
 </div>
 
 <div class="card border-0 shadow-sm rounded-4">

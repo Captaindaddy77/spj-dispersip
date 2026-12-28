@@ -48,10 +48,7 @@ class BendaharaSpjController extends Controller
     {
         $spj = PengajuanSpj::with('user')->findOrFail($id);
 
-        if (!in_array($spj->status, [
-            PengajuanSpj::STATUS_DIKIRIM_KE_BENDAHARA,
-            PengajuanSpj::STATUS_REVISI_BENDAHARA,
-        ])) {
+        if ($spj->status !== PengajuanSpj::STATUS_DIKIRIM_KE_BENDAHARA) {
             abort(403, 'Berkas SPJ ini tidak dalam antrian proses bendahara.');
         }
 
@@ -83,47 +80,15 @@ class BendaharaSpjController extends Controller
     }
 
     /**
-     * Kembalikan SPJ ke User Bidang dengan catatan revisi bendahara
-     */
-    public function revisi(Request $request, int $id): RedirectResponse
-    {
-        $spj = PengajuanSpj::findOrFail($id);
-
-        if ($spj->status !== PengajuanSpj::STATUS_DIKIRIM_KE_BENDAHARA) {
-            abort(403, 'Berkas SPJ ini tidak dapat dikembalikan karena statusnya bukan DIKIRIM_KE_BENDAHARA.');
-        }
-
-        $request->validate([
-            'catatan_bendahara' => ['required', 'string', 'min:10'],
-        ], [
-            'catatan_bendahara.required' => 'Catatan revisi bendahara wajib diisi.',
-            'catatan_bendahara.min' => 'Catatan revisi minimal 10 karakter.',
-        ]);
-
-        $statusSebelumnya = $spj->status;
-
-        $spj->update([
-            'status' => PengajuanSpj::STATUS_REVISI_BENDAHARA,
-            'catatan_bendahara' => $request->catatan_bendahara,
-            'tanggal_finalisasi' => now(),
-        ]);
-
-        $spj->recordRiwayat('Bendahara mengembalikan', $statusSebelumnya, $request->catatan_bendahara);
-
-        return redirect()->route('bendahara.spj.index')
-            ->with('success', "Pengajuan dikembalikan untuk revisi.");
-    }
-
-    /**
      * Tampilkan riwayat pengajuan SPJ oleh bendahara
      */
     public function history(Request $request): View
     {
+        // Bersihkan data lama saat membuka halaman riwayat
+        \App\Models\PengajuanSpj::cleanupExpiredRecords();
+
         $query = PengajuanSpj::with('user')
-            ->whereIn('status', [
-                PengajuanSpj::STATUS_REVISI_BENDAHARA,
-                PengajuanSpj::STATUS_SELESAI,
-            ]);
+            ->where('status', PengajuanSpj::STATUS_SELESAI);
 
         if ($request->filled('q')) {
             $keyword = $request->q;

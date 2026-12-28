@@ -6,24 +6,23 @@
 {{-- Header Sapaan --}}
 <div class="row mb-4">
     <div class="col-12">
-        <div class="card border-0 bg-white shadow-sm rounded-4 overflow-hidden">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden position-relative" style="background: linear-gradient(135deg, #ffffff 0%, #f7fbf9 100%); border-left: 6px solid #0a4d3c !important;">
             <div class="card-body p-4 p-md-5">
                 <div class="row align-items-center">
-                    <div class="col-lg-12">
-                        <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-semibold mb-3">
-                            <i class="bi bi-shield-check me-1"></i> Sesi Aktif
-                        </span>
-                        <h2 class="fw-bold mb-2 text-dark">Selamat datang, {{ $user->name }}</h2>
+                    <div class="col-lg-8">
+                        <h2 class="fw-bold mb-2 text-dark" style="color: #072c22 !important;">Selamat Datang, {{ $user->name }}</h2>
                         <h5 class="fw-normal text-muted mb-3">
-                            Role Anda: <strong class="badge bg-secondary bg-opacity-10 text-dark border fs-6">{{ $user->role }}</strong>
+                            Wewenang / Hak Akses: <strong class="badge border fs-6" style="background-color: #f0f7f4; color: #0a4d3c; border-color: #0a4d3c !important;">{{ $user->role }}</strong>
                             @if ($user->isBidang())
-                                <span class="badge bg-success bg-opacity-10 text-success border ms-1 fs-6">User Bidang</span>
+                                <span class="badge bg-success bg-opacity-10 text-success border ms-1 fs-6">Pengaju SPJ</span>
                             @endif
                         </h5>
-                        <p class="mb-0 text-secondary">
-                            Sistem Informasi Laporan Surat Pertanggungjawaban (SPJ)<br>
-                            Dinas Perpustakaan dan Kearsipan Kota Banjarmasin.
+                        <p class="mb-0 text-secondary small">
+                            Portal Pengelolaan & Pelaporan Surat Pertanggungjawaban (SPJ) Terpadu &bull; Dinas Perpustakaan dan Kearsipan Kota Banjarmasin.
                         </p>
+                    </div>
+                    <div class="col-lg-4 d-none d-lg-flex justify-content-end">
+                        <img src="{{ asset('images/logo.png') }}" alt="Lambang Banjarmasin" style="max-height: 100px; opacity: 0.85;" class="drop-shadow">
                     </div>
                 </div>
             </div>
@@ -204,36 +203,25 @@
 
     {{-- ================== BENDAHARA STATS ================== --}}
     @elseif ($user->role === 'Bendahara')
-        <div class="col-6 col-md-4">
+        <div class="col-12 col-md-6">
             <div class="card border-0 shadow-sm rounded-3 h-100">
                 <div class="card-body p-3 text-center">
                     <div class="bg-warning bg-opacity-10 text-warning rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="width:48px;height:48px">
                         <i class="bi bi-search fs-4"></i>
                     </div>
                     <div class="fs-2 fw-bold text-dark">{{ $stats['menunggu_pemeriksaan'] ?? 0 }}</div>
-                    <div class="small text-muted">Menunggu Pemeriksaan</div>
+                    <div class="small text-muted">Menunggu Pemeriksaan / Pencairan</div>
                 </div>
             </div>
         </div>
-        <div class="col-6 col-md-4">
+        <div class="col-12 col-md-6">
             <div class="card border-0 shadow-sm rounded-3 h-100">
                 <div class="card-body p-3 text-center">
                     <div class="bg-success bg-opacity-10 text-success rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="width:48px;height:48px">
                         <i class="bi bi-check-all fs-4"></i>
                     </div>
                     <div class="fs-2 fw-bold text-dark">{{ $stats['pengajuan_selesai'] ?? 0 }}</div>
-                    <div class="small text-muted">Pengajuan Selesai</div>
-                </div>
-            </div>
-        </div>
-        <div class="col-6 col-md-4">
-            <div class="card border-0 shadow-sm rounded-3 h-100">
-                <div class="card-body p-3 text-center">
-                    <div class="bg-danger bg-opacity-10 text-danger rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="width:48px;height:48px">
-                        <i class="bi bi-arrow-return-left fs-4"></i>
-                    </div>
-                    <div class="fs-2 fw-bold text-dark">{{ $stats['pengajuan_revisi'] ?? 0 }}</div>
-                    <div class="small text-muted">Pengajuan Revisi</div>
+                    <div class="small text-muted">Pengajuan Selesai (Dicairkan)</div>
                 </div>
             </div>
         </div>
@@ -333,8 +321,6 @@
                                             <span class="badge bg-danger">REVISI VERIFIKATOR</span>
                                         @elseif ($spj->status === \App\Models\PengajuanSpj::STATUS_DIKIRIM_KE_BENDAHARA)
                                             <span class="badge bg-warning text-dark">DIKIRIM KE BENDAHARA</span>
-                                        @elseif ($spj->status === \App\Models\PengajuanSpj::STATUS_REVISI_BENDAHARA)
-                                            <span class="badge bg-danger">REVISI BENDAHARA</span>
                                         @elseif ($spj->status === \App\Models\PengajuanSpj::STATUS_SELESAI)
                                             <span class="badge bg-success">SELESAI</span>
                                         @endif

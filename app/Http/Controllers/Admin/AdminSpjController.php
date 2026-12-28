@@ -15,6 +15,9 @@ class AdminSpjController extends Controller
      */
     public function index(Request $request): View
     {
+        // Bersihkan draft kadaluwarsa dan data selesai lama (>3 hari)
+        PengajuanSpj::cleanupExpiredRecords();
+
         $query = PengajuanSpj::with('user');
 
         if ($request->filled('tanggal')) {
@@ -58,6 +61,9 @@ class AdminSpjController extends Controller
      */
     public function history(): View
     {
+        // Bersihkan data lama saat membuka halaman riwayat
+        PengajuanSpj::cleanupExpiredRecords();
+
         $riwayatList = PengajuanSpj::with('user')
             ->whereIn('status', [
                 PengajuanSpj::STATUS_DIKIRIM_KE_BENDAHARA,

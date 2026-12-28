@@ -18,6 +18,9 @@ class PengajuanSpjController extends Controller
      */
     public function index(Request $request): View
     {
+        // Bersihkan draft kadaluwarsa dan data selesai lama
+        PengajuanSpj::cleanupExpiredRecords();
+
         $userId = Auth::id();
 
         // Query pengajuan milik user sendiri
@@ -56,6 +59,9 @@ class PengajuanSpjController extends Controller
      */
     public function history(): View
     {
+        // Bersihkan draft kadaluwarsa dan data selesai lama
+        PengajuanSpj::cleanupExpiredRecords();
+
         $userId = Auth::id();
 
         $riwayatList = PengajuanSpj::where('user_id', $userId)
@@ -63,7 +69,6 @@ class PengajuanSpjController extends Controller
                 PengajuanSpj::STATUS_DIKIRIM_KE_VERIFIKATOR,
                 PengajuanSpj::STATUS_REVISI_VERIFIKATOR,
                 PengajuanSpj::STATUS_DIKIRIM_KE_BENDAHARA,
-                PengajuanSpj::STATUS_REVISI_BENDAHARA,
                 PengajuanSpj::STATUS_SELESAI,
             ])
             ->latest('updated_at')
@@ -77,7 +82,8 @@ class PengajuanSpjController extends Controller
      */
     public function create(): View
     {
-        return view('bidang.spj.create');
+        $nomorSpj = PengajuanSpj::generateNomorSpj(Auth::user());
+        return view('bidang.spj.create', compact('nomorSpj'));
     }
 
     /**
@@ -93,20 +99,17 @@ class PengajuanSpjController extends Controller
         }
 
         $validated = $request->validate([
-            'nomor_spj' => ['required', 'string', 'max:255', 'unique:pengajuan_spj,nomor_spj'],
             'tanggal_pengajuan' => ['required', 'date'],
             'sub_kegiatan' => ['required', 'string', 'max:255'],
             'jumlah_uang' => ['required', 'numeric', 'min:0'],
             'uraian' => ['required', 'string'],
             'bukti_pembayaran' => [
                 'nullable',
-                'image',
-                'mimes:jpg,jpeg,png',
-                'max:512', // 512 KB
+                'file',
+                'mimes:jpg,jpeg,png,pdf',
+                'max:2048', // 2 MB
             ],
         ], [
-            'nomor_spj.required' => 'Nomor SPJ wajib diisi secara manual.',
-            'nomor_spj.unique' => 'Nomor SPJ ini sudah digunakan. Harap gunakan nomor SPJ yang lain.',
             'tanggal_pengajuan.required' => 'Tanggal pengajuan wajib diisi.',
             'tanggal_pengajuan.date' => 'Format tanggal pengajuan tidak valid.',
             'sub_kegiatan.required' => 'Sub kegiatan wajib diisi.',
@@ -114,9 +117,9 @@ class PengajuanSpjController extends Controller
             'jumlah_uang.numeric' => 'Jumlah uang harus berupa angka.',
             'jumlah_uang.min' => 'Jumlah uang tidak boleh bernilai negatif.',
             'uraian.required' => 'Uraian pengajuan wajib diisi.',
-            'bukti_pembayaran.image' => 'Bukti pembayaran harus berupa file gambar.',
-            'bukti_pembayaran.mimes' => 'Format bukti pembayaran harus berupa JPG, JPEG, atau PNG.',
-            'bukti_pembayaran.max' => 'Ukuran bukti pembayaran maksimal 512 KB.',
+            'bukti_pembayaran.file' => 'Bukti pembayaran harus berupa file yang valid.',
+            'bukti_pembayaran.mimes' => 'Format bukti pembayaran harus berupa JPG, JPEG, PNG, atau PDF.',
+            'bukti_pembayaran.max' => 'Ukuran bukti pembayaran maksimal 2 MB.',
         ]);
 
         // Simpan file bukti pembayaran jika diunggah
@@ -128,9 +131,12 @@ class PengajuanSpjController extends Controller
             $buktiPath = $file->storeAs('bukti_pembayaran', $filename, 'public');
         }
 
+        // Generate nomor SPJ auto increment berdasarkan bidang user
+        $nomorSpj = PengajuanSpj::generateNomorSpj(Auth::user());
+
         // Simpan data pengajuan dengan status default DRAFT
         $spj = PengajuanSpj::create([
-            'nomor_spj' => $validated['nomor_spj'],
+            'nomor_spj' => $nomorSpj,
             'user_id' => Auth::id(),
             'tanggal_pengajuan' => $validated['tanggal_pengajuan'],
             'sub_kegiatan' => $validated['sub_kegiatan'],
@@ -143,7 +149,7 @@ class PengajuanSpjController extends Controller
         $spj->recordRiwayat('Membuat pengajuan');
 
         return redirect()->route('bidang.spj.index')
-            ->with('success', "Pengajuan berhasil dibuat.");
+            ->with('success', "Pengajuan berhasil dibuat dengan nomor [{$nomorSpj}].");
     }
 
     /**
@@ -164,7 +170,7 @@ class PengajuanSpjController extends Controller
 
     /**
      * Tampilkan form edit pengajuan SPJ.
-     * Hanya boleh jika status masih DRAFT dan milik user yang bersangkutan.
+     * Hanya boleh jika status masih DRAFT atau REVISI_VERIFIKATOR dan milik user yang bersangkutan.
      */
     public function edit(int $id): View
     {
@@ -175,11 +181,10 @@ class PengajuanSpjController extends Controller
             abort(403, 'Akses ditolak. Anda tidak berhak mengubah data pengajuan SPJ milik bidang lain.');
         }
 
-        // PROTEKSI BACKEND 2: Hanya status DRAFT atau REVISI yang boleh diedit
+        // PROTEKSI BACKEND 2: Hanya status DRAFT atau REVISI VERIFIKATOR yang boleh diedit
         $allowedEditStatuses = [
             PengajuanSpj::STATUS_DRAFT,
             PengajuanSpj::STATUS_REVISI_VERIFIKATOR,
-            PengajuanSpj::STATUS_REVISI_BENDAHARA,
         ];
         
         if (!in_array($spj->status, $allowedEditStatuses)) {
@@ -201,11 +206,10 @@ class PengajuanSpjController extends Controller
             abort(403, 'Akses ditolak. Anda tidak berhak memperbarui pengajuan SPJ ini.');
         }
 
-        // PROTEKSI BACKEND 2: Hanya status DRAFT atau REVISI yang boleh diubah
+        // PROTEKSI BACKEND 2: Hanya status DRAFT atau REVISI VERIFIKATOR yang boleh diubah
         $allowedEditStatuses = [
             PengajuanSpj::STATUS_DRAFT,
             PengajuanSpj::STATUS_REVISI_VERIFIKATOR,
-            PengajuanSpj::STATUS_REVISI_BENDAHARA,
         ];
         
         if (!in_array($spj->status, $allowedEditStatuses)) {
@@ -220,20 +224,17 @@ class PengajuanSpjController extends Controller
         }
 
         $validated = $request->validate([
-            'nomor_spj' => ['required', 'string', 'max:255', 'unique:pengajuan_spj,nomor_spj,' . $id],
             'tanggal_pengajuan' => ['required', 'date'],
             'sub_kegiatan' => ['required', 'string', 'max:255'],
             'jumlah_uang' => ['required', 'numeric', 'min:0'],
             'uraian' => ['required', 'string'],
             'bukti_pembayaran' => [
                 'nullable',
-                'image',
-                'mimes:jpg,jpeg,png',
-                'max:512', // 512 KB
+                'file',
+                'mimes:jpg,jpeg,png,pdf',
+                'max:2048', // 2 MB
             ],
         ], [
-            'nomor_spj.required' => 'Nomor SPJ wajib diisi secara manual.',
-            'nomor_spj.unique' => 'Nomor SPJ ini sudah digunakan oleh pengajuan lain.',
             'tanggal_pengajuan.required' => 'Tanggal pengajuan wajib diisi.',
             'tanggal_pengajuan.date' => 'Format tanggal pengajuan tidak valid.',
             'sub_kegiatan.required' => 'Sub kegiatan wajib diisi.',
@@ -241,13 +242,12 @@ class PengajuanSpjController extends Controller
             'jumlah_uang.numeric' => 'Jumlah uang harus berupa angka.',
             'jumlah_uang.min' => 'Jumlah uang tidak boleh bernilai negatif.',
             'uraian.required' => 'Uraian pengajuan wajib diisi.',
-            'bukti_pembayaran.image' => 'Bukti pembayaran harus berupa file gambar.',
-            'bukti_pembayaran.mimes' => 'Format bukti pembayaran harus berupa JPG, JPEG, atau PNG.',
-            'bukti_pembayaran.max' => 'Ukuran bukti pembayaran maksimal 512 KB.',
+            'bukti_pembayaran.file' => 'Bukti pembayaran harus berupa file yang valid.',
+            'bukti_pembayaran.mimes' => 'Format bukti pembayaran harus berupa JPG, JPEG, PNG, atau PDF.',
+            'bukti_pembayaran.max' => 'Ukuran bukti pembayaran maksimal 2 MB.',
         ]);
 
         $updateData = [
-            'nomor_spj' => $validated['nomor_spj'],
             'tanggal_pengajuan' => $validated['tanggal_pengajuan'],
             'sub_kegiatan' => $validated['sub_kegiatan'],
             'jumlah_uang' => $validated['jumlah_uang'],
@@ -306,7 +306,7 @@ class PengajuanSpjController extends Controller
 
     /**
      * Kirim pengajuan SPJ ke Verifikator.
-     * Boleh dari status DRAFT, REVISI_VERIFIKATOR, atau REVISI_BENDAHARA.
+     * Boleh dari status DRAFT atau REVISI_VERIFIKATOR.
      */
     public function kirim(int $id): RedirectResponse
     {
@@ -321,7 +321,6 @@ class PengajuanSpjController extends Controller
         $allowedStatuses = [
             PengajuanSpj::STATUS_DRAFT,
             PengajuanSpj::STATUS_REVISI_VERIFIKATOR,
-            PengajuanSpj::STATUS_REVISI_BENDAHARA,
         ];
 
         if (!in_array($spj->status, $allowedStatuses)) {

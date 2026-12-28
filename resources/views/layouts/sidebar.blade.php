@@ -4,15 +4,15 @@
     $isBidang = $user->isBidang();
 @endphp
 
-<div class="sidebar d-flex flex-column flex-shrink-0 p-3 bg-white border-end shadow-sm">
+<div class="sidebar d-flex flex-column flex-shrink-0 p-3 bg-white border-end shadow-sm" style="overflow-y: auto;">
     <!-- Brand Header -->
-    <a href="{{ route('dashboard') }}" class="d-flex align-items-center mb-3 mb-md-0 me-md-auto text-dark text-decoration-none px-2 py-1">
+    <a href="{{ route('dashboard') }}" class="d-flex align-items-center mb-0 me-md-auto text-dark text-decoration-none px-2 py-1" style="min-height: 48px;">
         <div class="me-2 d-flex align-items-center justify-content-center">
-            <img src="{{ asset('images/logo.png') }}" alt="Logo" width="60">
+            <img src="{{ asset('images/logo.png') }}" alt="Logo Banjarmasin" width="48" height="48" style="object-fit: contain;">
         </div>
-        <div>
-            <span class="fs-6 fw-bold text-dark d-block tracking-wide">SPJ DISPERSIP</span>
-            <small class="text-muted" style="font-size: 0.7rem;">Kota Banjarmasin</small>
+        <div class="d-flex flex-column justify-content-center">
+            <span class="fs-6 fw-bold d-block tracking-wide lh-sm" style="color: #0a4d3c;">SPJ DISPERSIP</span>
+            <small class="text-muted lh-sm" style="font-size: 0.72rem;">Kota Banjarmasin</small>
         </div>
     </a>
 
@@ -102,6 +102,37 @@
                 </a>
             </li>
         @endif
+
+        {{-- ================= SUBMENU LAPORAN (TERPISAH PER LAPORAN) ================= --}}
+        @php
+            $menuLaporanList = \App\Http\Controllers\LaporanController::getAllowedReportsForUser($user);
+            $isLaporanActive = request()->routeIs('laporan.*');
+        @endphp
+        <li class="nav-item mt-2 pt-2 border-top">
+            <a class="nav-link d-flex align-items-center justify-content-between {{ $isLaporanActive ? 'fw-bold text-success' : 'text-dark' }}"
+               data-bs-toggle="collapse"
+               href="#submenuLaporan"
+               role="button"
+               aria-expanded="{{ $isLaporanActive ? 'true' : 'false' }}"
+               aria-controls="submenuLaporan"
+               style="{{ $isLaporanActive ? 'background-color: #f0f7f4; color: #0a4d3c !important;' : '' }}">
+                <span><i class="bi bi-file-earmark-bar-graph me-2"></i> Laporan SPJ</span>
+                <i class="bi bi-chevron-down small"></i>
+            </a>
+            <div class="collapse {{ $isLaporanActive ? 'show' : '' }} mt-1" id="submenuLaporan">
+                <ul class="nav flex-column ps-3 gap-1">
+                    @foreach ($menuLaporanList as $key => $item)
+                        <li class="nav-item">
+                            <a href="{{ route('laporan.show', $key) }}"
+                               class="nav-link py-2 px-3 small {{ request()->routeIs('laporan.show') && request()->route('jenis') === $key ? 'active' : 'text-secondary' }}"
+                               style="font-size: 0.83rem;">
+                                <i class="bi {{ $item['icon'] }} me-2"></i>{{ $item['menu'] }}
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+        </li>
     </ul>
 
     <hr class="border-secondary opacity-25 my-3">

@@ -18,9 +18,11 @@
     <style>
         :root {
             --sidebar-width: 260px;
-            --primary-navy: #0f172a;
-            --accent-blue: #0d6efd;
-            --bg-canvas: #f8fafc;
+            --primary-navy: #072c22;
+            --accent-green: #0a4d3c;
+            --accent-green-light: #0f5c49;
+            --accent-gold: #c59b27;
+            --bg-canvas: #f4f6f8;
         }
 
         body {
@@ -66,7 +68,7 @@
 
         .sidebar .nav-link {
             border-radius: 8px;
-            padding: 9px 14px;
+            padding: 10px 14px;
             font-size: 0.9rem;
             font-weight: 500;
             color: #475569;
@@ -74,14 +76,15 @@
         }
 
         .sidebar .nav-link:hover {
-            color: var(--accent-blue);
-            background-color: #f1f5f9;
+            color: var(--accent-green);
+            background-color: #f0f7f4;
         }
 
         .sidebar .nav-link.active {
-            background-color: rgba(13, 110, 253, 0.1);
-            color: var(--accent-blue);
+            background-color: #0a4d3c !important;
+            color: #ffffff !important;
             font-weight: 600;
+            box-shadow: 0 4px 10px rgba(10, 77, 60, 0.25);
         }
 
         /* Main Content Wrapper */
@@ -97,17 +100,21 @@
         /* Top Navbar */
         .top-navbar {
             background: #ffffff;
-            border-bottom: 1px solid #e2e8f0;
-            padding: 12px 24px;
+            border-bottom: 2px solid #e8edea;
+            border-top: 3px solid #0a4d3c;
+            padding: 0 24px;
+            height: 64px;
+            display: flex;
+            align-items: center;
             position: sticky;
             top: 0;
             z-index: 1020;
         }
 
         .badge-role-admin { background-color: #dc3545; color: #fff; }
-        .badge-role-verifikator { background-color: #0dcaf0; color: #000; }
-        .badge-role-bendahara { background-color: #ffc107; color: #000; }
-        .badge-role-bidang { background-color: #198754; color: #fff; }
+        .badge-role-verifikator { background-color: #087990; color: #fff; }
+        .badge-role-bendahara { background-color: #b58105; color: #fff; }
+        .badge-role-bidang { background-color: #0a4d3c; color: #fff; }
 
         .card {
             border: 1px solid #e2e8f0;
@@ -163,10 +170,9 @@
                         <button class="btn btn-outline-secondary btn-sm d-lg-none" type="button" onclick="toggleSidebar()" aria-label="Toggle Sidebar">
                             <i class="bi bi-list fs-5"></i>
                         </button>
-                        <div>
-                            <h6 class="mb-0 fw-bold text-dark">Dinas Perpustakaan & Kearsipan Kota Banjarmasin</h6>
-                            <small class="text-muted d-none d-sm-inline" style="font-size: 0.75rem;">Sistem Informasi Pengelolaan & Laporan SPJ</small>
-                        </div>
+                        <h6 class="mb-0 fw-bold text-dark d-none d-md-inline" style="color: #0a4d3c !important;">
+                            Sistem Informasi SPJ
+                        </h6>
                     </div>
 
                     <!-- Right: User Info & Direct Logout Button -->

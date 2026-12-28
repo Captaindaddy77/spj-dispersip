@@ -36,7 +36,6 @@
                     <option value="DIKIRIM_KE_VERIFIKATOR" {{ request('status') === 'DIKIRIM_KE_VERIFIKATOR' ? 'selected' : '' }}>DIKIRIM KE VERIFIKATOR</option>
                     <option value="REVISI_VERIFIKATOR" {{ request('status') === 'REVISI_VERIFIKATOR' ? 'selected' : '' }}>REVISI VERIFIKATOR</option>
                     <option value="DIKIRIM_KE_BENDAHARA" {{ request('status') === 'DIKIRIM_KE_BENDAHARA' ? 'selected' : '' }}>DIKIRIM KE BENDAHARA</option>
-                    <option value="REVISI_BENDAHARA" {{ request('status') === 'REVISI_BENDAHARA' ? 'selected' : '' }}>REVISI BENDAHARA</option>
                     <option value="SELESAI" {{ request('status') === 'SELESAI' ? 'selected' : '' }}>SELESAI</option>
                 </select>
             </div>
@@ -92,6 +91,16 @@
                         </td>
                         <td>
                             @include('components.spj-status', ['status' => $spj->status])
+                            @if ($spj->sisa_waktu_hapus)
+                                <div class="mt-1">
+                                    <span class="badge bg-{{ $spj->sisa_waktu_hapus['badge'] }}-subtle text-{{ $spj->sisa_waktu_hapus['badge'] }} border border-{{ $spj->sisa_waktu_hapus['badge'] }}-subtle small countdown-timer" 
+                                          data-expire="{{ $spj->sisa_waktu_hapus['expire_timestamp'] }}"
+                                          data-prefix="{{ $spj->status === 'DRAFT' ? 'Hapus draft dlm' : 'Hapus dlm' }}"
+                                          title="Batas retensi sistem: {{ $spj->sisa_waktu_hapus['expire_at']->translatedFormat('d M Y H:i') }} WITA">
+                                        <i class="bi {{ $spj->sisa_waktu_hapus['icon'] }} me-1"></i><span class="countdown-text">{{ $spj->sisa_waktu_hapus['label'] }}</span>
+                                    </span>
+                                </div>
+                            @endif
                         </td>
                         <td class="text-center pe-3">
                             <div class="btn-group btn-group-sm" role="group">
@@ -100,8 +109,8 @@
                                     <i class="bi bi-eye"></i>
                                 </a>
 
-                                <!-- Tombol Edit & Hapus (MUNCUL JIKA STATUS MASIH DRAFT ATAU REVISI) -->
-                                @if (in_array($spj->status, ['DRAFT', 'REVISI_VERIFIKATOR', 'REVISI_BENDAHARA']))
+                                <!-- Tombol Edit & Hapus (MUNCUL JIKA STATUS MASIH DRAFT ATAU REVISI VERIFIKATOR) -->
+                                @if (in_array($spj->status, ['DRAFT', 'REVISI_VERIFIKATOR']))
                                     <a href="{{ route('bidang.spj.edit', $spj->id) }}" class="btn btn-outline-warning" title="Edit Pengajuan">
                                         <i class="bi bi-pencil"></i>
                                     </a>
@@ -161,4 +170,58 @@
         </div>
     @endif
 </div>
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const countdownElements = document.querySelectorAll('.countdown-timer');
+    if (countdownElements.length === 0) return;
+
+    function updateCountdowns() {
+        const now = Math.floor(Date.now() / 1000);
+
+        countdownElements.forEach(el => {
+            const expire = parseInt(el.getAttribute('data-expire'), 10);
+            const prefix = el.getAttribute('data-prefix') || 'Hapus dlm';
+            const textEl = el.querySelector('.countdown-text');
+            const diff = expire - now;
+
+            if (diff <= 0) {
+                if (textEl) textEl.textContent = 'Kedaluwarsa (akan segera dihapus)';
+                el.classList.remove('bg-warning-subtle', 'text-warning', 'border-warning-subtle');
+                el.classList.add('bg-danger-subtle', 'text-danger', 'border-danger-subtle');
+            } else {
+                const days = Math.floor(diff / 86400);
+                const hours = Math.floor((diff % 86400) / 3600);
+                const minutes = Math.floor((diff % 3600) / 60);
+                const seconds = diff % 60;
+
+                let formatted = '';
+                if (days > 0) {
+                    formatted = `${days}h ${hours}j ${minutes}m`;
+                } else if (hours > 0) {
+                    formatted = `${hours}j ${minutes}m ${seconds < 10 ? '0' : ''}${seconds}d`;
+                } else {
+                    formatted = `${minutes}m ${seconds < 10 ? '0' : ''}${seconds}d`;
+                }
+
+                if (textEl) textEl.textContent = `${prefix} ${formatted}`;
+
+                if (diff <= 86400) {
+                    el.classList.remove('bg-secondary-subtle', 'text-secondary', 'border-secondary-subtle');
+                    el.classList.add('bg-warning-subtle', 'text-warning', 'border-warning-subtle');
+                }
+                if (diff <= 3600) {
+                    el.classList.remove('bg-warning-subtle', 'text-warning', 'border-warning-subtle');
+                    el.classList.add('bg-danger-subtle', 'text-danger', 'border-danger-subtle');
+                }
+            }
+        });
+    }
+
+    updateCountdowns();
+    setInterval(updateCountdowns, 1000);
+});
+</script>
+@endpush
 @endsection

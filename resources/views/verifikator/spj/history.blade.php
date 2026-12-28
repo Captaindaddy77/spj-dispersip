@@ -8,6 +8,14 @@
         <h4 class="fw-bold mb-1"><i class="bi bi-patch-check-fill text-info me-2"></i>Riwayat Verifikasi SPJ</h4>
         <p class="text-muted small mb-0">Daftar berkas SPJ yang telah selesai diperiksa oleh tim Verifikator.</p>
     </div>
+    <div class="col-md-6 text-md-end mt-3 mt-md-0 d-flex flex-wrap justify-content-md-end gap-2">
+        <a href="{{ route('laporan.show', ['jenis' => 'rekap-periode', 'output' => 'print']) }}" target="_blank" class="btn btn-outline-danger btn-sm fw-semibold shadow-sm">
+            <i class="bi bi-printer-fill me-1"></i> Cetak Rekap SPJ (PDF)
+        </a>
+        <a href="{{ route('laporan.show', ['jenis' => 'rekap-periode', 'output' => 'csv']) }}" class="btn btn-outline-success btn-sm fw-semibold shadow-sm">
+            <i class="bi bi-file-earmark-excel-fill me-1"></i> Export Excel
+        </a>
+    </div>
 </div>
 
 <div class="card border-0 shadow-sm rounded-4">

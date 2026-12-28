@@ -121,11 +121,13 @@ class VerifikatorSpjController extends Controller
      */
     public function history(Request $request): View
     {
+        // Bersihkan data lama saat membuka halaman riwayat
+        \App\Models\PengajuanSpj::cleanupExpiredRecords();
+
         $query = PengajuanSpj::with('user')
             ->whereIn('status', [
                 PengajuanSpj::STATUS_REVISI_VERIFIKATOR,
                 PengajuanSpj::STATUS_DIKIRIM_KE_BENDAHARA,
-                PengajuanSpj::STATUS_REVISI_BENDAHARA,
                 PengajuanSpj::STATUS_SELESAI,
             ]);
 

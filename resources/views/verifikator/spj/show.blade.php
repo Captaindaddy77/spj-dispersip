@@ -16,7 +16,11 @@
                 </h4>
             </div>
 
-            <div class="d-flex align-items-center gap-2">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <a href="{{ route('laporan.lembar-kendali', $spj->id) }}" target="_blank" class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1 shadow-sm">
+                    <i class="bi bi-printer"></i>
+                    <span>Cetak Bukti SPJ</span>
+                </a>
                 @if ($spj->status === 'DIKIRIM_KE_VERIFIKATOR')
                     <button type="button" class="btn btn-danger btn-sm d-flex align-items-center gap-1 shadow-sm" data-bs-toggle="modal" data-bs-target="#revisiModal">
                         <i class="bi bi-arrow-return-left"></i>
@@ -100,19 +104,43 @@
                     </div>
                     <div class="card-body p-4 text-center">
                         @if ($spj->bukti_pembayaran && \Illuminate\Support\Facades\Storage::disk('public')->exists($spj->bukti_pembayaran))
-                            <div class="position-relative d-inline-block">
-                                <img src="{{ asset('storage/' . $spj->bukti_pembayaran) }}" 
-                                     alt="Bukti Pembayaran" 
-                                     class="img-thumbnail rounded-3 shadow-sm cursor-pointer" 
-                                     style="max-height: 220px; object-fit: cover; cursor: pointer;"
-                                     data-bs-toggle="modal" 
-                                     data-bs-target="#imageModal">
-                                <div class="mt-2 text-center">
-                                    <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#imageModal">
-                                        <i class="bi bi-zoom-in me-1"></i> Perbesar Bukti
-                                    </button>
+                            @php
+                                $isPdf = \Illuminate\Support\Str::endsWith(strtolower($spj->bukti_pembayaran), '.pdf');
+                            @endphp
+
+                            @if($isPdf)
+                                <div class="p-3 bg-light rounded-3 text-center">
+                                    <div class="display-5 text-danger mb-2">
+                                        <i class="bi bi-file-earmark-pdf"></i>
+                                    </div>
+                                    <div class="fw-bold small text-dark mb-1">Dokumen Lampiran SPJ (PDF)</div>
+                                    <div class="text-muted small mb-3 text-truncate" style="max-width: 250px; margin: 0 auto;">
+                                        {{ basename($spj->bukti_pembayaran) }}
+                                    </div>
+                                    <div class="d-flex justify-content-center gap-2">
+                                        <a href="{{ asset('storage/' . $spj->bukti_pembayaran) }}" target="_blank" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-eye me-1"></i> Buka PDF
+                                        </a>
+                                        <a href="{{ asset('storage/' . $spj->bukti_pembayaran) }}" download class="btn btn-sm btn-danger">
+                                            <i class="bi bi-download me-1"></i> Unduh
+                                        </a>
+                                    </div>
                                 </div>
-                            </div>
+                            @else
+                                <div class="position-relative d-inline-block">
+                                    <img src="{{ asset('storage/' . $spj->bukti_pembayaran) }}" 
+                                         alt="Bukti Pembayaran" 
+                                         class="img-thumbnail rounded-3 shadow-sm cursor-pointer" 
+                                         style="max-height: 220px; object-fit: cover; cursor: pointer;"
+                                         data-bs-toggle="modal" 
+                                         data-bs-target="#imageModal">
+                                    <div class="mt-2 text-center">
+                                        <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#imageModal">
+                                            <i class="bi bi-zoom-in me-1"></i> Perbesar Bukti
+                                        </button>
+                                    </div>
+                                </div>
+                            @endif
                         @else
                             <div class="py-4 text-muted">
                                 <i class="bi bi-file-earmark-x fs-1 d-block mb-2 opacity-50"></i>

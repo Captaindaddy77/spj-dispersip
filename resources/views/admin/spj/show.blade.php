@@ -13,7 +13,10 @@
             </ol>
         </nav>
     </div>
-    <div class="col-md-4 text-md-end mt-3 mt-md-0">
+    <div class="col-md-4 text-md-end mt-3 mt-md-0 d-flex justify-content-md-end gap-2">
+        <a href="{{ route('laporan.lembar-kendali', $spj->id) }}" target="_blank" class="btn btn-outline-danger shadow-sm">
+            <i class="bi bi-printer me-1"></i> Cetak Bukti SPJ
+        </a>
         <a href="{{ route('admin.spj.index') }}" class="btn btn-light shadow-sm">
             <i class="bi bi-arrow-left me-1"></i> Kembali
         </a>
@@ -64,23 +67,47 @@
             </div>
             <div class="card-body p-4 text-center">
                 @if ($spj->bukti_pembayaran && \Illuminate\Support\Facades\Storage::disk('public')->exists($spj->bukti_pembayaran))
-                    <div class="position-relative d-inline-block">
-                        <img src="{{ asset('storage/' . $spj->bukti_pembayaran) }}" 
-                             alt="Bukti Pembayaran" 
-                             class="img-fluid rounded shadow-sm border" 
-                             style="max-height: 400px; cursor: pointer;"
-                             data-bs-toggle="modal" 
-                             data-bs-target="#imageModal">
-                        
-                        <div class="mt-3">
-                            <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#imageModal">
-                                <i class="bi bi-zoom-in me-1"></i> Perbesar Gambar
-                            </button>
-                            <a href="{{ asset('storage/' . $spj->bukti_pembayaran) }}" download class="btn btn-outline-secondary btn-sm ms-2">
-                                <i class="bi bi-download me-1"></i> Unduh
-                            </a>
+                    @php
+                        $isPdf = \Illuminate\Support\Str::endsWith(strtolower($spj->bukti_pembayaran), '.pdf');
+                    @endphp
+
+                    @if($isPdf)
+                        <div class="p-3 bg-light rounded-3 text-center">
+                            <div class="display-5 text-danger mb-2">
+                                <i class="bi bi-file-earmark-pdf"></i>
+                            </div>
+                            <div class="fw-bold small text-dark mb-1">Dokumen Lampiran SPJ (PDF)</div>
+                            <div class="text-muted small mb-3">
+                                {{ basename($spj->bukti_pembayaran) }}
+                            </div>
+                            <div class="d-flex justify-content-center gap-2">
+                                <a href="{{ asset('storage/' . $spj->bukti_pembayaran) }}" target="_blank" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-eye me-1"></i> Buka PDF
+                                </a>
+                                <a href="{{ asset('storage/' . $spj->bukti_pembayaran) }}" download class="btn btn-sm btn-danger">
+                                    <i class="bi bi-download me-1"></i> Unduh
+                                </a>
+                            </div>
                         </div>
-                    </div>
+                    @else
+                        <div class="position-relative d-inline-block">
+                            <img src="{{ asset('storage/' . $spj->bukti_pembayaran) }}" 
+                                 alt="Bukti Pembayaran" 
+                                 class="img-fluid rounded shadow-sm border" 
+                                 style="max-height: 400px; cursor: pointer;"
+                                 data-bs-toggle="modal" 
+                                 data-bs-target="#imageModal">
+                            
+                            <div class="mt-3">
+                                <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#imageModal">
+                                    <i class="bi bi-zoom-in me-1"></i> Perbesar Gambar
+                                </button>
+                                <a href="{{ asset('storage/' . $spj->bukti_pembayaran) }}" download class="btn btn-outline-secondary btn-sm ms-2">
+                                    <i class="bi bi-download me-1"></i> Unduh
+                                </a>
+                            </div>
+                        </div>
+                    @endif
                 @else
                     <div class="py-4 text-muted">
                         <i class="bi bi-file-earmark-x fs-1 d-block mb-2 opacity-50"></i>

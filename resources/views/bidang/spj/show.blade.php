@@ -17,8 +17,12 @@
             </div>
 
             <!-- Action Buttons: Edit and Delete -->
-            <div class="d-flex align-items-center gap-2">
-                @if (in_array($spj->status, [\App\Models\PengajuanSpj::STATUS_DRAFT, \App\Models\PengajuanSpj::STATUS_REVISI_VERIFIKATOR, \App\Models\PengajuanSpj::STATUS_REVISI_BENDAHARA]))
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <a href="{{ route('laporan.lembar-kendali', $spj->id) }}" target="_blank" class="btn btn-outline-danger btn-sm d-flex align-items-center gap-1 shadow-sm">
+                    <i class="bi bi-printer"></i>
+                    <span>Cetak Bukti SPJ</span>
+                </a>
+                @if (in_array($spj->status, [\App\Models\PengajuanSpj::STATUS_DRAFT, \App\Models\PengajuanSpj::STATUS_REVISI_VERIFIKATOR]))
                     <a href="{{ route('bidang.spj.edit', $spj->id) }}" class="btn btn-warning btn-sm d-flex align-items-center gap-1 shadow-sm">
                         <i class="bi bi-pencil-square"></i>
                         <span>Edit Pengajuan</span>
@@ -32,14 +36,14 @@
                     @endif
                 @endif
                 
-                @if (in_array($spj->status, [\App\Models\PengajuanSpj::STATUS_DRAFT, \App\Models\PengajuanSpj::STATUS_REVISI_VERIFIKATOR, \App\Models\PengajuanSpj::STATUS_REVISI_BENDAHARA]))
+                @if (in_array($spj->status, [\App\Models\PengajuanSpj::STATUS_DRAFT, \App\Models\PengajuanSpj::STATUS_REVISI_VERIFIKATOR]))
                     <button type="button" class="btn btn-primary btn-sm d-flex align-items-center gap-1 shadow-sm ms-2" data-bs-toggle="modal" data-bs-target="#kirimModal">
                         <i class="bi bi-send"></i>
                         <span>{{ $spj->status === 'DRAFT' ? 'Kirim ke Verifikator' : 'Kirim Ulang ke Verifikator' }}</span>
                     </button>
                 @endif
 
-                @if (!in_array($spj->status, [\App\Models\PengajuanSpj::STATUS_DRAFT, \App\Models\PengajuanSpj::STATUS_REVISI_VERIFIKATOR, \App\Models\PengajuanSpj::STATUS_REVISI_BENDAHARA]))
+                @if (!in_array($spj->status, [\App\Models\PengajuanSpj::STATUS_DRAFT, \App\Models\PengajuanSpj::STATUS_REVISI_VERIFIKATOR]))
                     <span class="badge bg-secondary p-2 small">
                         <i class="bi bi-lock-fill me-1"></i> Terkunci (Sedang diproses)
                     </span>
@@ -63,8 +67,6 @@
                                     <span class="badge bg-danger fs-6 px-3 py-2">REVISI VERIFIKATOR</span>
                                 @elseif ($spj->status === 'DIKIRIM_KE_BENDAHARA')
                                     <span class="badge bg-warning text-dark fs-6 px-3 py-2">DIKIRIM KE BENDAHARA</span>
-                                @elseif ($spj->status === 'REVISI_BENDAHARA')
-                                    <span class="badge bg-danger fs-6 px-3 py-2">REVISI BENDAHARA</span>
                                 @elseif ($spj->status === 'SELESAI')
                                     <span class="badge bg-success fs-6 px-3 py-2">SELESAI</span>
                                 @endif
@@ -73,6 +75,19 @@
                     </div>
 
                     <div class="card-body p-4">
+                        @if ($spj->sisa_waktu_hapus)
+                            <div class="alert alert-{{ $spj->sisa_waktu_hapus['badge'] }} d-flex align-items-center gap-2 py-2 px-3 mb-4 rounded-3 small">
+                                <i class="bi {{ $spj->sisa_waktu_hapus['icon'] }} fs-5"></i>
+                                <div>
+                                    <strong>Pemberitahuan Retensi:</strong> 
+                                    <span class="countdown-timer" data-expire="{{ $spj->sisa_waktu_hapus['expire_timestamp'] }}" data-prefix="{{ $spj->status === 'DRAFT' ? 'Hapus draft dlm' : 'Hapus riwayat dlm' }}">
+                                        <span class="countdown-text fw-bold">{{ $spj->sisa_waktu_hapus['label'] }}</span>
+                                    </span> 
+                                    (Batas sistem: <strong>{{ $spj->sisa_waktu_hapus['expire_at']->translatedFormat('l, d F Y H:i') }} WITA</strong>).
+                                </div>
+                            </div>
+                        @endif
+
                         <div class="row g-3">
                             <div class="col-12 col-sm-6">
                                 <label class="small text-muted d-block">Nomor SPJ</label>
@@ -94,7 +109,6 @@
                                 <div class="fs-4 fw-extrabold text-success">
                                     Rp {{ number_format($spj->jumlah_uang, 0, ',', '.') }}
                                 </div>
-                                <small class="text-muted">Tersimpan dalam database sebagai angka: <code>{{ $spj->jumlah_uang }}</code></small>
                             </div>
 
                             <div class="col-12">
@@ -128,26 +142,50 @@
 
             <!-- Bagian Kanan: Bukti Pembayaran & Info Pengaju -->
             <div class="col-12 col-lg-4">
-                <!-- Card Bukti Pembayaran (Prompt 6: Thumbnail & Zoom Modal) -->
+                <!-- Card Bukti Pembayaran (JPG/PNG/PDF) -->
                 <div class="card border-0 shadow-sm rounded-4 mb-4">
                     <div class="card-header bg-white border-bottom pt-4 pb-3">
-                        <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-image text-primary me-2"></i>Bukti Pembayaran</h6>
+                        <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-file-earmark-check text-primary me-2"></i>Bukti Pembayaran / Nota</h6>
                     </div>
                     <div class="card-body p-4 text-center">
                         @if ($spj->bukti_pembayaran && \Illuminate\Support\Facades\Storage::disk('public')->exists($spj->bukti_pembayaran))
-                            <div class="position-relative d-inline-block">
-                                <img src="{{ asset('storage/' . $spj->bukti_pembayaran) }}" 
-                                     alt="Bukti Pembayaran" 
-                                     class="img-thumbnail rounded-3 shadow-sm cursor-pointer" 
-                                     style="max-height: 220px; object-fit: cover; cursor: pointer;"
-                                     data-bs-toggle="modal" 
-                                     data-bs-target="#imageModal">
-                                <div class="mt-2 text-center">
-                                    <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#imageModal">
-                                        <i class="bi bi-zoom-in me-1"></i> Perbesar Bukti
-                                    </button>
+                            @php
+                                $isPdf = \Illuminate\Support\Str::endsWith(strtolower($spj->bukti_pembayaran), '.pdf');
+                            @endphp
+
+                            @if($isPdf)
+                                <div class="p-3 bg-light rounded-3 text-center">
+                                    <div class="display-5 text-danger mb-2">
+                                        <i class="bi bi-file-earmark-pdf"></i>
+                                    </div>
+                                    <div class="fw-bold small text-dark mb-1">Dokumen Lampiran SPJ (PDF)</div>
+                                    <div class="text-muted small mb-3 text-truncate" style="max-width: 250px; margin: 0 auto;">
+                                        {{ basename($spj->bukti_pembayaran) }}
+                                    </div>
+                                    <div class="d-flex justify-content-center gap-2">
+                                        <a href="{{ asset('storage/' . $spj->bukti_pembayaran) }}" target="_blank" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-eye me-1"></i> Buka PDF
+                                        </a>
+                                        <a href="{{ asset('storage/' . $spj->bukti_pembayaran) }}" download class="btn btn-sm btn-danger">
+                                            <i class="bi bi-download me-1"></i> Unduh
+                                        </a>
+                                    </div>
                                 </div>
-                            </div>
+                            @else
+                                <div class="position-relative d-inline-block">
+                                    <img src="{{ asset('storage/' . $spj->bukti_pembayaran) }}" 
+                                         alt="Bukti Pembayaran" 
+                                         class="img-thumbnail rounded-3 shadow-sm cursor-pointer" 
+                                         style="max-height: 220px; object-fit: cover; cursor: pointer;"
+                                         data-bs-toggle="modal" 
+                                         data-bs-target="#imageModal">
+                                    <div class="mt-2 text-center">
+                                        <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#imageModal">
+                                            <i class="bi bi-zoom-in me-1"></i> Perbesar Bukti
+                                        </button>
+                                    </div>
+                                </div>
+                            @endif
                         @else
                             <div class="py-4 text-muted">
                                 <i class="bi bi-file-earmark-x fs-1 d-block mb-2 opacity-50"></i>
@@ -263,7 +301,7 @@
 @endif
 
 <!-- Modal Konfirmasi Kirim -->
-@if (in_array($spj->status, [\App\Models\PengajuanSpj::STATUS_DRAFT, \App\Models\PengajuanSpj::STATUS_REVISI_VERIFIKATOR, \App\Models\PengajuanSpj::STATUS_REVISI_BENDAHARA]))
+@if (in_array($spj->status, [\App\Models\PengajuanSpj::STATUS_DRAFT, \App\Models\PengajuanSpj::STATUS_REVISI_VERIFIKATOR]))
     <div class="modal fade text-start" id="kirimModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
@@ -289,4 +327,57 @@
         </div>
     </div>
 @endif
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const countdownElements = document.querySelectorAll('.countdown-timer');
+    if (countdownElements.length === 0) return;
+
+    let hasRedirected = false;
+
+    function updateCountdowns() {
+        const now = Math.floor(Date.now() / 1000);
+
+        countdownElements.forEach(el => {
+            const expire = parseInt(el.getAttribute('data-expire'), 10);
+            const prefix = el.getAttribute('data-prefix') || 'Hapus dlm';
+            const textEl = el.querySelector('.countdown-text');
+            const diff = expire - now;
+
+            if (diff <= 0) {
+                if (textEl) textEl.textContent = 'Kedaluwarsa (akan segera dihapus)';
+                
+                // Jika waktu habis, arahkan otomatis kembali ke daftar pengajuan
+                if (!hasRedirected) {
+                    hasRedirected = true;
+                    setTimeout(function () {
+                        window.location.href = "{{ route('bidang.spj.index') }}";
+                    }, 1200);
+                }
+            } else {
+                const days = Math.floor(diff / 86400);
+                const hours = Math.floor((diff % 86400) / 3600);
+                const minutes = Math.floor((diff % 3600) / 60);
+                const seconds = diff % 60;
+
+                let formatted = '';
+                if (days > 0) {
+                    formatted = `${days}h ${hours}j ${minutes}m`;
+                } else if (hours > 0) {
+                    formatted = `${hours}j ${minutes}m ${seconds < 10 ? '0' : ''}${seconds}d`;
+                } else {
+                    formatted = `${minutes}m ${seconds < 10 ? '0' : ''}${seconds}d`;
+                }
+
+                if (textEl) textEl.textContent = `${prefix} ${formatted}`;
+            }
+        });
+    }
+
+    updateCountdowns();
+    setInterval(updateCountdowns, 1000);
+});
+</script>
+@endpush
 @endsection
