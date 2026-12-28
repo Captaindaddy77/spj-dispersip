@@ -88,7 +88,7 @@ Aplikasi ini menggunakan 7 jenis peran (role) dengan hak akses yang terisolasi d
 2. **Verifikator** 
    Bertugas menerima pengajuan SPJ dari setiap bidang. Dapat memeriksa dokumen, menyetujui, atau mengembalikan (revisi) ke bidang terkait jika ada dokumen/bukti yang tidak valid.
 3. **Bendahara** 
-   Menerima SPJ yang telah diverifikasi (disetujui Verifikator). Bertugas memeriksa untuk tahapan pencairan (finalisasi). Bendahara bisa menyelesaikan pengajuan atau mengembalikannya jika masih ada masalah.
+   Menerima SPJ yang telah diverifikasi (disetujui Verifikator). Bertugas memeriksa kelengkapan berkas untuk tahapan pencairan dan finalisasi (`SELESAIKAN & CAIRKAN`).
 4. **Sekretariat** (User Bidang)
 5. **BINWAS** (User Bidang)
 6. **Pengelolaan Kearsipan** (User Bidang)
@@ -109,9 +109,8 @@ Alur kerja utama dalam sistem ini adalah:
 * **SELESAI:** Jika Bendahara menekan tombol `SELESAIKAN`, pengajuan dinyatakan valid dan dana dicairkan.
 
 ### ⚠️ Penjelasan Revisi (Pengembalian)
-Kapanpun terjadi kesalahan dokumen:
+Kapanpun terjadi kesalahan dokumen pada tahap verifikasi:
 - **REVISI_VERIFIKATOR:** Verifikator menekan tombol `KEMBALIKAN UNTUK REVISI` dengan menyertakan *Catatan Verifikator*. User Bidang dapat mengedit kembali datanya. Setelah diperbaiki, User Bidang harus mengirim ulang ke Verifikator.
-- **REVISI_BENDAHARA:** Bendahara menekan tombol `KEMBALIKAN UNTUK REVISI` dengan menyertakan *Catatan Bendahara*. User Bidang dapat mengedit datanya kembali. Setelah diperbaiki, statusnya otomatis akan menjadi `DIKIRIM_KE_VERIFIKATOR` terlebih dahulu agar diperiksa secara hierarki (tidak melangkahi Verifikator).
 
 ---
 
